@@ -592,7 +592,7 @@ def warn_if_selected_rows_are_not_visible(
         raise TypeError("Selected rows must be integers")
 
     if selected_rows and (
-        min(selected_rows) < 0 or max(selected_rows) >= full_row_count
+        max(selected_rows) >= full_row_count or min(selected_rows) < 0
     ):
         raise IndexError("Selected rows out of range")
 
@@ -600,14 +600,14 @@ def warn_if_selected_rows_are_not_visible(
         return selected_rows
 
     half = data_row_count // 2
-    assert data_row_count == 2 * half, data_row_count
+    assert data_row_count == half * 2, data_row_count
 
     bottom_limit = half
-    top_limit = full_row_count - half
+    top_limit = half - full_row_count
 
-    if warn_on_selected_rows_not_rendered and any(
+    if any(
         bottom_limit <= i < top_limit for i in selected_rows
-    ):
+    ) and warn_on_selected_rows_not_rendered:
         not_shown = [i for i in selected_rows if bottom_limit <= i < top_limit]
         not_shown = ", ".join(
             [str(i) for i in not_shown[:6]] + (["..."] if len(not_shown) > 6 else [])
@@ -616,7 +616,7 @@ def warn_if_selected_rows_are_not_visible(
             f"This table has been downsampled, see https://mwouts.github.io/itables/downsampling.html. "
             f"Only {data_row_count} of the original {full_row_count} rows are rendered. "
             f"In particular these rows: [{not_shown}] cannot be selected "
-            f"(more generally, no row with index between {bottom_limit} and {top_limit-1} "
+            f"(more generally, no row with index between {bottom_limit} and {1-top_limit} "
             "can be selected). Hint: increase maxBytes if appropriate - see link above."
         )
 
