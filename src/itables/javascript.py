@@ -664,9 +664,6 @@ def set_default_options(kwargs, use_to_html, context=None, not_available=()):
                 )
             )
 
-    # layout is updated using the arguments passed on to show
-    kwargs["layout"] = {**getattr(opt, "layout"), **kwargs.get("layout", {})}
-
     # Default options
     for option in dir(opt):
         if (
@@ -684,8 +681,7 @@ def set_default_options(kwargs, use_to_html, context=None, not_available=()):
             kwargs[option] = getattr(opt, option)
 
     if kwargs.get("scrollX", False):
-        # column headers are misaligned if we have margin:auto
-        kwargs["style"] = kwargs["style"].replace("margin:auto", "margin:0")
+        pass
 
     for name, value in kwargs.items():
         if value is None:
