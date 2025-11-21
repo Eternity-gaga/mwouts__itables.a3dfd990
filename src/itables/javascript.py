@@ -888,7 +888,10 @@ def html_table_from_template(
 
 
 def _column_count_in_header(table_header):
-    return max(line.count("</th>") for line in table_header.split("</tr>"))
+    """Count the number of columns in an HTML table header by counting <th> elements"""
+    # Find all <th> elements in the header
+    th_matches = re.findall(r'<th[^>]*>', table_header)
+    return len(th_matches) if th_matches else 0
 
 
 def _min_rows(kwargs):
