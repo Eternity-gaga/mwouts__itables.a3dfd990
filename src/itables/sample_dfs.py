@@ -390,8 +390,6 @@ def get_pandas_styler():
     df = pd.DataFrame(
         {"sin": np.sin(x), "cos": np.cos(x)}, index=pd.Index(x, name="alpha")
     )
-
-    s = df.style
     s.background_gradient(axis=None, cmap="YlOrRd")
     s.format("{:.3f}")
     try:
