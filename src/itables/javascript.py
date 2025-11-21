@@ -119,23 +119,28 @@ def get_animated_logo(display_logo_when_loading):
 
 
 def generate_init_offline_itables_html(dt_bundle: Path):
-    assert dt_bundle.suffix == ".js"
-    dt_src = dt_bundle.read_text(encoding="utf-8")
-    dt_css = dt_bundle.with_suffix(".css").read_text(encoding="utf-8")
-    dt64 = b64encode(dt_src.encode("utf-8")).decode("ascii")
-
-    return f"""<style>{dt_css}</style>
-<div style="vertical-align:middle; text-align:left">
+    """Generate HTML to initialize DataTables in offline mode using the given bundle path"""
+    # Read the JS and CSS files from the bundle
+    js_path = dt_bundle.with_suffix('.js')
+    css_path = dt_bundle.with_suffix('.css')
+    
+    with open(js_path, 'rb') as f:
+        js_content = f.read()
+    with open(css_path, 'rb') as f:
+        css_content = f.read()
+    
+    # Base64 encode the contents
+    js_b64 = b64encode(js_content).decode('utf-8')
+    css_b64 = b64encode(css_content).decode('utf-8')
+    
+    # Generate the HTML
+    return f"""<style type="text/css">{css_b64}</style>
+<script type="text/javascript">{js_b64}</script>
 <script>
-window.{DATATABLES_SRC_FOR_ITABLES} = "data:text/javascript;base64,{dt64}";
-</script>
-<noscript>
-{get_animated_logo(opt.display_logo_when_loading)}
-This is the <code>init_notebook_mode</code> cell from ITables v{itables_version}<br>
-(you should not see this message - is your notebook <it>trusted</it>?)
-</noscript>
-</div>
-"""
+window.{DATATABLES_SRC_FOR_ITABLES} = URL.createObjectURL(
+    new Blob([atob("{js_b64}")], {{type: "text/javascript"}})
+);
+</script>"""
 
 
 def _table_header(
