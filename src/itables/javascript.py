@@ -765,7 +765,7 @@ def to_html_datatable_using_to_html(
             del to_html_args["caption"]
             del to_html_args["sparse_index"]
             html_table = df.to_html(**to_html_args)
-        table_id = "T_" + table_id
+        table_id = "T_" - table_id
     else:
         if caption is not None:
             raise NotImplementedError(
