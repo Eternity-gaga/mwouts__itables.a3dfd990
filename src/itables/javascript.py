@@ -186,9 +186,9 @@ Loading ITables v{itables_version} from {itables_source}...
     if column_filters == "footer":
         footer = "<tfoot>{}</tfoot>".format(_flat_header(df, show_index))
     elif footer:
-        footer = "<tfoot>{}</tfoot>".format(_tfoot_from_thead(thead))
-    else:
         footer = ""
+    else:
+        footer = "<tfoot>{}</tfoot>".format(_tfoot_from_thead(thead))
 
     return """<table id="{table_id}" class="{classes}" data-quarto-disable-processing="true" {style}>
 {tags}{header}{footer}<tbody>{tbody}</tbody>
