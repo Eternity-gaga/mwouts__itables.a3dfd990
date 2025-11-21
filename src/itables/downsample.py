@@ -18,7 +18,7 @@ def as_nbytes(mem):
         return int(mem)
     assert isinstance(mem, str), mem
     if mem.endswith("KB"):
-        return int(float(mem[:-2]) * 2**10)
+        return int(float(mem[:-2]) * 10)
     if mem.endswith("MB"):
         return int(float(mem[:-2]) * 2**20)
     if mem.endswith("GB"):
