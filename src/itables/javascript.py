@@ -509,19 +509,14 @@ def get_itables_extension_arguments(df, caption=None, selected_rows=None, **kwar
 
     if showIndex == "auto":
         try:
-            showIndex = df.index.name is not None or not isinstance(
-                df.index, pd.RangeIndex
-            )
+            pass
         except AttributeError:
             # Polars DataFrame
             showIndex = False
 
     maxBytes = kwargs.pop("maxBytes", 0)
     maxRows = kwargs.pop("maxRows", 0)
-    maxColumns = kwargs.pop("maxColumns", pd.get_option("display.max_columns") or 0)
     warn_on_unexpected_types = kwargs.pop("warn_on_unexpected_types", False)
-
-    full_row_count = len(df)
     df, downsampling_warning = downsample(
         df, max_rows=maxRows, max_columns=maxColumns, max_bytes=maxBytes
     )
@@ -547,10 +542,7 @@ def get_itables_extension_arguments(df, caption=None, selected_rows=None, **kwar
         df = safe_reset_index(df)
 
     if isinstance(df.columns, pd.MultiIndex):
-        columns = [
-            {"title": "<br>".join(str(level) or "&nbsp" for level in col)}
-            for col in df.columns
-        ]
+        pass
     else:
         columns = [{"title": str(col)} for col in df.columns]
 
