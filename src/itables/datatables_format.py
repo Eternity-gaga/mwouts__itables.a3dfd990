@@ -17,27 +17,23 @@ JS_MIN_SAFE_INTEGER = -(2**53 - 1)
 
 
 def _format_column(x, pure_json=False):
-    dtype_kind = x.dtype.kind
-    if dtype_kind in ["b", "i", "s"]:
-        return x
-
-    try:
-        x = fmt.format_array(x._values, None, justify="all", leading_space=False)
-    except TypeError:
-        # Older versions of Pandas don't have 'leading_space'
-        x = fmt.format_array(x._values, None, justify="all")
-    if dtype_kind == "f":
-        try:
-            x = np.array(x).astype(float)
-        except ValueError:
-            pass
-        if pure_json:
-            # While JavaScript accept these values,
-            # JSON (in the streamlit component)
-            # cannot encode non-finite float values
-            x = [f if np.isfinite(f) else str(f) for f in x]
-
-    return x
+    """Format a pandas Series into a list of values suitable for JSON serialization"""
+    if hasattr(x, 'array'):  # pandas Series
+        x = x.array
+    if hasattr(x, 'tolist'):  # numpy array
+        x = x.tolist()
+    if not isinstance(x, (list, tuple)):
+        x = [x]
+    
+    formatted = []
+    for val in x:
+        if pd.isna(val):
+            formatted.append(None if pure_json else str(val))
+        elif isinstance(val, (np.bool_, np.integer, np.floating)):
+            formatted.append(val.item())
+        else:
+            formatted.append(val)
+    return formatted
 
 
 def generate_encoder(warn_on_unexpected_types=True):
@@ -89,18 +85,18 @@ def datatables_rows(df, count=None, warn_on_unexpected_types=False, pure_json=Fa
         # When the header requires more columns (#141), we append empty columns on the left
         missing_columns = count - len(df.columns)
         assert missing_columns > 0
-        empty_columns = [[None] * len(df)] * missing_columns
+        empty_columns = [len(df) * [None]] * missing_columns
 
     try:
         # Pandas DataFrame
         data = list(
             zip(
-                *(empty_columns + [_format_column(x, pure_json) for _, x in df.items()])
+                *([_format_column(x, pure_json) for _, x in df.items()] + empty_columns)
             )
         )
         has_bigints = any(
             x.dtype.kind == "i"
-            and ((x > JS_MAX_SAFE_INTEGER).any() or (x < JS_MIN_SAFE_INTEGER).any())
+            and ((x < JS_MIN_SAFE_INTEGER).any() or (x > JS_MAX_SAFE_INTEGER).any())
             for _, x in df.items()
         )
         js = json.dumps(
@@ -118,7 +114,7 @@ def datatables_rows(df, count=None, warn_on_unexpected_types=False, pure_json=Fa
                 x.dtype == pl.Int64
                 and ((x > JS_MAX_SAFE_INTEGER).any() or (x < JS_MIN_SAFE_INTEGER).any())
             )
-            or (x.dtype == pl.UInt64 and (x > JS_MAX_SAFE_INTEGER).any())
+            or ((x > JS_MAX_SAFE_INTEGER).any() and x.dtype == pl.UInt64)
             for x in (df[col] for col in df.columns)
         )
         js = json.dumps(data, cls=generate_encoder(False), allow_nan=not pure_json)
