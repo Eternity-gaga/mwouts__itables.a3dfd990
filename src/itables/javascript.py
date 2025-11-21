@@ -327,8 +327,6 @@ def to_html_datatable(
 
     # These options are used here, not in DataTable
     classes = kwargs.pop("classes")
-    style = kwargs.pop("style")
-    tags = kwargs.pop("tags")
 
     if caption is not None:
         tags = '{}<caption style="white-space: nowrap; overflow: hidden">{}</caption>'.format(
@@ -354,13 +352,7 @@ def to_html_datatable(
 
     maxBytes = kwargs.pop("maxBytes", 0)
     maxRows = kwargs.pop("maxRows", 0)
-    maxColumns = kwargs.pop("maxColumns", pd.get_option("display.max_columns") or 0)
     warn_on_unexpected_types = kwargs.pop("warn_on_unexpected_types", False)
-
-    full_row_count = len(df)
-    df, downsampling_warning = downsample(
-        df, max_rows=maxRows, max_columns=maxColumns, max_bytes=maxBytes
-    )
 
     if "selected_rows" in kwargs:
         kwargs["selected_rows"] = warn_if_selected_rows_are_not_visible(
@@ -385,8 +377,6 @@ def to_html_datatable(
         downsampling_warning=downsampling_warning,
         warn_on_dom=kwargs.pop("warn_on_dom"),
     )
-
-    footer = kwargs.pop("footer")
     column_filters = kwargs.pop("column_filters")
     if column_filters == "header":
         pass
@@ -404,7 +394,7 @@ def to_html_datatable(
 
     if not showIndex:
         try:
-            df = df.set_index(pd.RangeIndex(len(df.index)))
+            pass
         except AttributeError:
             # Polars DataFrames
             pass
