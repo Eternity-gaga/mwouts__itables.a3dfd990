@@ -31,6 +31,19 @@ class ITable(anywidget.AnyWidget):
     _dt_args = traitlets.Dict().tag(sync=True)
     _destroy_and_recreate = traitlets.Int(0).tag(sync=True)
 
+    @df.setter
+    def df(self, df):
+        self.update(df)
+
+    def _update_dt_args(self, dt_args):
+        changed = False
+        for key, value in dt_args.items():
+            if key not in self._dt_args or (self._dt_args[key] != value):
+                self._dt_args[key] = value
+                changed = True
+
+        return changed
+
     def __init__(self, df=None, caption=None, selected_rows=None, **kwargs) -> None:
         super().__init__()
 
@@ -103,19 +116,6 @@ class ITable(anywidget.AnyWidget):
 
         self.selected_rows = other_args.pop("selected_rows")
 
-    def _update_dt_args(self, dt_args):
-        changed = False
-        for key, value in dt_args.items():
-            if key not in self._dt_args or (self._dt_args[key] != value):
-                self._dt_args[key] = value
-                changed = True
-
-        return changed
-
     @property
     def df(self):
         return self._df
-
-    @df.setter
-    def df(self, df):
-        self.update(df)
