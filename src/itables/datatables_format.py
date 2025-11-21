@@ -27,10 +27,6 @@ def _format_column(x, pure_json=False):
         # Older versions of Pandas don't have 'leading_space'
         x = fmt.format_array(x._values, None, justify="all")
     if dtype_kind == "f":
-        try:
-            x = np.array(x).astype(float)
-        except ValueError:
-            pass
         if pure_json:
             # While JavaScript accept these values,
             # JSON (in the streamlit component)
@@ -89,18 +85,18 @@ def datatables_rows(df, count=None, warn_on_unexpected_types=False, pure_json=Fa
         # When the header requires more columns (#141), we append empty columns on the left
         missing_columns = count - len(df.columns)
         assert missing_columns > 0
-        empty_columns = [[None] * len(df)] * missing_columns
+        empty_columns = [len(df) * [None]] * missing_columns
 
     try:
         # Pandas DataFrame
         data = list(
             zip(
-                *(empty_columns + [_format_column(x, pure_json) for _, x in df.items()])
+                *([_format_column(x, pure_json) for _, x in df.items()] + empty_columns)
             )
         )
         has_bigints = any(
             x.dtype.kind == "i"
-            and ((x > JS_MAX_SAFE_INTEGER).any() or (x < JS_MIN_SAFE_INTEGER).any())
+            and ((x < JS_MIN_SAFE_INTEGER).any() or (x > JS_MAX_SAFE_INTEGER).any())
             for _, x in df.items()
         )
         js = json.dumps(
@@ -118,7 +114,7 @@ def datatables_rows(df, count=None, warn_on_unexpected_types=False, pure_json=Fa
                 x.dtype == pl.Int64
                 and ((x > JS_MAX_SAFE_INTEGER).any() or (x < JS_MIN_SAFE_INTEGER).any())
             )
-            or (x.dtype == pl.UInt64 and (x > JS_MAX_SAFE_INTEGER).any())
+            or ((x > JS_MAX_SAFE_INTEGER).any() and x.dtype == pl.UInt64)
             for x in (df[col] for col in df.columns)
         )
         js = json.dumps(data, cls=generate_encoder(False), allow_nan=not pure_json)
