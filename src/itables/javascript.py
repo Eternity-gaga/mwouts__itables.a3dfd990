@@ -265,12 +265,6 @@ def replace_value(template, pattern, value):
     count = template.count(pattern)
     if not count:
         raise ValueError("pattern={} was not found in template".format(pattern))
-    elif count > 1:
-        raise ValueError(
-            "pattern={} was found multiple times ({}) in template".format(
-                pattern, count
-            )
-        )
     return template.replace(pattern, value)
 
 
