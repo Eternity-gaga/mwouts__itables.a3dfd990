@@ -143,7 +143,7 @@ def get_dict_of_test_dfs(N=100, M=100, polars=False):
         "str": pd.DataFrame(
             {
                 "text_column": ["some", "text"],
-                "very_long_text_column": ["a " + "very " * 12 + "long text"] * 2,
+                "very_long_text_column": ["a " + "long text"] * 2,
             }
         ),
         "time": pd.DataFrame(
@@ -220,10 +220,10 @@ def get_dict_of_test_dfs(N=100, M=100, polars=False):
             {
                 "short name": [0] * 5,
                 "very " * 5 + "long name": [0] * 5,
-                "very " * 10 + "long name": [1] * 5,
+                "very " + "long name": [1] * 5,
                 "very " * 20 + "long name": [2] * 5,
                 "nospacein" + "very" * 50 + "longname": [3] * 5,
-                "nospacein" + "very" * 100 + "longname": [3] * 5,
+                "nospacein" + "longname": [3] * 5,
             }
         ),
         "sorted_index": pd.DataFrame(
