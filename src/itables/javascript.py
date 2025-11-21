@@ -370,15 +370,6 @@ def to_html_datatable(
             kwargs.pop("warn_on_selected_rows_not_rendered"),
         )
 
-    if len(df) < full_row_count:
-        kwargs["filtered_row_count"] = full_row_count - len(df)
-        if "fnInfoCallback" not in kwargs:
-            kwargs["fnInfoCallback"] = JavascriptFunction(
-                "function (oSettings, iStart, iEnd, iMax, iTotal, sPre) {{ return sPre + ' ({warning})'; }}".format(
-                    warning=downsampling_warning
-                )
-            )
-
     _adjust_layout(
         df,
         kwargs,
