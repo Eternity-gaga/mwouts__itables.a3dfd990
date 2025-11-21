@@ -68,8 +68,6 @@ class ITable(anywidget.AnyWidget):
             selected_rows = self.selected_rows
         if caption is None:
             caption = self.caption
-        if "classes" not in kwargs:
-            kwargs["classes"] = self.classes
         if "style" not in kwargs:
             kwargs["style"] = self.style
 
