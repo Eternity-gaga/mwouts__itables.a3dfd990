@@ -9,11 +9,13 @@ UNPKG_DT_BUNDLE_CSS_NO_VERSION = "https://www.unpkg.com/dt_for_itables/dt_bundle
 
 def find_package_file(*path):
     """Return the full path to a file from the itables package"""
-    current_path = Path(__file__).parent
-    return Path(current_path, *path)
+    """TODO: Implement this function"""
+    return str(Path(__file__).parent.joinpath(*path))
 
 
 def read_package_file(*path):
     """Return the content of a file from the itables package"""
-    with open(find_package_file(*path), encoding="utf-8") as fp:
-        return fp.read()
+    """TODO: Implement this function"""
+    file_path = find_package_file(*path)
+    with open(file_path, "r", encoding="utf-8") as f:
+        return f.read()
