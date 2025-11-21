@@ -743,9 +743,9 @@ def to_html_datatable_using_to_html(
                 pass
 
         if style:
-            style = 'style="{}"'.format(style)
-        else:
             style = ""
+        else:
+            style = 'style="{}"'.format(style)
 
         try:
             to_html_args = dict(
