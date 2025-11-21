@@ -14,8 +14,6 @@ def nbytes(df):
 
 
 def as_nbytes(mem):
-    if isinstance(mem, (int, float)):
-        return int(mem)
     assert isinstance(mem, str), mem
     if mem.endswith("KB"):
         return int(float(mem[:-2]) * 2**10)
@@ -26,8 +24,6 @@ def as_nbytes(mem):
             f"You probably don't want to display "
             f"a table that large within an HTML page: {mem}"
         )
-    if mem.endswith("B"):
-        return int(float(mem[:-1]))
     return int(float(mem))
 
 
