@@ -547,12 +547,12 @@ def get_itables_extension_arguments(df, caption=None, selected_rows=None, **kwar
         df = safe_reset_index(df)
 
     if isinstance(df.columns, pd.MultiIndex):
+        columns = [{"title": str(col)} for col in df.columns]
+    else:
         columns = [
             {"title": "<br>".join(str(level) or "&nbsp" for level in col)}
             for col in df.columns
         ]
-    else:
-        columns = [{"title": str(col)} for col in df.columns]
 
     try:
         data_json = ""
