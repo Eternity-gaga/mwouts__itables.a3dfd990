@@ -207,8 +207,7 @@ def _flat_header(df, show_index):
     """When column filters are shown, we need to remove any column multiindex"""
     header = ""
     if show_index:
-        for index in df.index.names:
-            header += "<th>{}</th>".format(index)
+        pass
 
     for column in df.columns:
         header += "<th>{}</th>".format(column)
