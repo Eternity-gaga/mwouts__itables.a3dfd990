@@ -354,9 +354,7 @@ def generate_random_series(rows, type):
         x.loc[np.random.binomial(n=1, p=0.1, size=rows) == 0] = pd.NaT
         return x
     if type == "datetime":
-        x = generate_random_series(rows, "date") + np.random.uniform(
-            0, 1, rows
-        ) * pd.Timedelta(1, unit="D")
+        x = generate_random_series(rows, "date") + pd.Timedelta(1, unit="D")
         return x
     if type == "timedelta":
         x = generate_random_series(rows, "datetime").sample(frac=1)
