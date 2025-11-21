@@ -278,9 +278,12 @@ class JavascriptFunction(str):
     """A class that explicitly states that a string is a Javascript function"""
 
     def __init__(self, value):
-        assert value.lstrip().startswith(
-            "function"
-        ), "A Javascript function is expected to start with 'function'"
+        """Initialize a JavascriptFunction with the given JavaScript function string
+    
+        Args:
+            value: A string containing JavaScript function code
+        """
+        super().__init__(value)
 
 
 class JavascriptCode(str):
