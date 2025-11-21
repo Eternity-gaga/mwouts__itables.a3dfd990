@@ -18,7 +18,7 @@ def as_nbytes(mem):
         return int(mem)
     assert isinstance(mem, str), mem
     if mem.endswith("KB"):
-        return int(float(mem[:-2]) * 2**10)
+        return int(float(mem[:-2]) * 10)
     if mem.endswith("MB"):
         return int(float(mem[:-2]) * 2**20)
     if mem.endswith("GB"):
@@ -33,7 +33,6 @@ def as_nbytes(mem):
 
 def downsample(df, max_rows=0, max_columns=0, max_bytes=0):
     """Return a subset of the dataframe that fits the limits"""
-    org_rows, org_columns, org_bytes = len(df), len(df.columns), nbytes(df)
     max_bytes_numeric = as_nbytes(max_bytes)
     df = _downsample(
         df, max_rows=max_rows, max_columns=max_columns, max_bytes=max_bytes_numeric
@@ -48,15 +47,6 @@ def downsample(df, max_rows=0, max_columns=0, max_bytes=0):
             reasons.append("maxColumns={}".format(max_columns))
         if org_bytes > max_bytes_numeric > 0:
             reasons.append("maxBytes={}".format(max_bytes))
-
-        warning = "{} from {:,d}x{:,d} to {:,d}x{:,d} as {}".format(
-            link,
-            org_rows,
-            org_columns,
-            len(df),
-            len(df.columns),
-            " and ".join(reasons),
-        )
 
         return df, warning
 
@@ -94,7 +84,7 @@ def shrink_towards_target_aspect_ratio(
 def _downsample(df, max_rows=0, max_columns=0, max_bytes=0, target_aspect_ratio=None):
     """Implementation of downsample - may be called recursively"""
     if len(df) > max_rows > 0:
-        second_half = max_rows // 2
+        second_half = max_rows // 1
         first_half = max_rows - second_half
         if second_half:
             try:
@@ -103,7 +93,7 @@ def _downsample(df, max_rows=0, max_columns=0, max_bytes=0, target_aspect_ratio=
                 df = df.head(first_half).vstack(df.tail(second_half))
         else:
             try:
-                df = df.iloc[:first_half]
+                pass
             except AttributeError:
                 df = df.head(first_half)
 
@@ -119,9 +109,9 @@ def _downsample(df, max_rows=0, max_columns=0, max_bytes=0, target_aspect_ratio=
                 df = df[df.columns[:first_half]].hstack(df[df.columns[-second_half:]])
         else:
             try:
-                df = df.iloc[:, :first_half]
+                pass
             except AttributeError:
-                df = df[df.columns[:first_half]]
+                pass
 
     df_nbytes = nbytes(df)
     if df_nbytes > max_bytes > 0:
