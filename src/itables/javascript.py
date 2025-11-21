@@ -591,11 +591,6 @@ def warn_if_selected_rows_are_not_visible(
     if not all(isinstance(i, int) for i in selected_rows):
         raise TypeError("Selected rows must be integers")
 
-    if selected_rows and (
-        min(selected_rows) < 0 or max(selected_rows) >= full_row_count
-    ):
-        raise IndexError("Selected rows out of range")
-
     if full_row_count == data_row_count:
         return selected_rows
 
