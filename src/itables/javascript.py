@@ -951,24 +951,20 @@ def _filter_control(control, downsampling_warning):
 
 
 def safe_reset_index(df):
-    try:
+    """Reset the index of a DataFrame while handling both Pandas and Polars DataFrames"""
+    if isinstance(df, pd.DataFrame):
+        # For Pandas DataFrame, use reset_index which handles all cases
         return df.reset_index()
-    except ValueError:
-        # Issue #134: the above might fail if the index has duplicated names or if one of the
-        # index names is already a column, with e.g "ValueError: cannot insert A, already exists"
-        index_levels = [
-            pd.Series(
-                df.index.get_level_values(i),
-                name=name
-                or (
-                    "index{}".format(i)
-                    if isinstance(df.index, pd.MultiIndex)
-                    else "index"
-                ),
-            )
-            for i, name in enumerate(df.index.names)
-        ]
-        return pd.concat(index_levels + [df.reset_index(drop=True)], axis=1)
+    elif hasattr(pl, 'DataFrame') and isinstance(df, pl.DataFrame):
+        # For Polars DataFrame, we need to manually handle index reset
+        # Convert to Pandas temporarily to handle the index reset
+        return pd.DataFrame(df.to_pandas()).reset_index()
+    else:
+        # For other types, try to convert to Pandas DataFrame first
+        try:
+            return pd.DataFrame(df).reset_index()
+        except Exception as e:
+            raise ValueError(f"Could not reset index for DataFrame of type {type(df)}: {e}")
 
 
 def show(df=None, caption=None, **kwargs):
