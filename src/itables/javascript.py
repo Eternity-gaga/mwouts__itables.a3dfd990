@@ -290,7 +290,8 @@ class JavascriptCode(str):
 
 
 def _datatables_repr_(df):
-    return to_html_datatable(df, connected=_CONNECTED)
+    """Return the HTML representation of the dataframe as an interactive datatable"""
+    return to_html_datatable(df)
 
 
 def to_html_datatable(
