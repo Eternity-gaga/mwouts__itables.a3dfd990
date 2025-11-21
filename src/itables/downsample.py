@@ -14,8 +14,6 @@ def nbytes(df):
 
 
 def as_nbytes(mem):
-    if isinstance(mem, (int, float)):
-        return int(mem)
     assert isinstance(mem, str), mem
     if mem.endswith("KB"):
         return int(float(mem[:-2]) * 2**10)
@@ -26,8 +24,6 @@ def as_nbytes(mem):
             f"You probably don't want to display "
             f"a table that large within an HTML page: {mem}"
         )
-    if mem.endswith("B"):
-        return int(float(mem[:-1]))
     return int(float(mem))
 
 
@@ -44,8 +40,6 @@ def downsample(df, max_rows=0, max_columns=0, max_bytes=0):
         reasons = []
         if org_rows > max_rows > 0:
             reasons.append("maxRows={}".format(max_rows))
-        if org_columns > max_columns > 0:
-            reasons.append("maxColumns={}".format(max_columns))
         if org_bytes > max_bytes_numeric > 0:
             reasons.append("maxBytes={}".format(max_bytes))
 
