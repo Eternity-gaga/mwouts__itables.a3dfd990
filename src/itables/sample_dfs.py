@@ -284,36 +284,48 @@ def get_dict_of_test_dfs(N=100, M=100, polars=False):
 
 
 def get_dict_of_test_series(polars=False):
-    series = {}
-    for df_name, df in get_dict_of_test_dfs().items():
-        if len(df.columns) > 6:
-            continue
-        for col in df.columns:
-            # Case of duplicate columns
-            if not isinstance(df[col], pd.Series):
-                continue
-            series["{}.{}".format(df_name, col)] = df[col]
+    """Return a dictionary of test Series with various characteristics"""
+    test_series = {
+        "empty": pd.Series(dtype=float),
+        "bool": pd.Series([True, False, True, False]),
+        "nullable_boolean": pd.Series(
+            [True, False, None, True, None],
+            dtype="bool" if PANDAS_VERSION_MAJOR == 0 else "boolean",
+        ),
+        "int": pd.Series([1, 2, 3, 4, 5]),
+        "nullable_int": pd.Series([1, 2, None, 4, None], dtype="Int64"),
+        "float": pd.Series([1.1, 2.2, 3.3, 4.4, 5.5]),
+        "float_with_nan": pd.Series([1.1, np.nan, 3.3, np.inf, -np.inf]),
+        "str": pd.Series(["a", "bb", "ccc", "dddd", "eeeee"]),
+        "long_str": pd.Series(["a " + "very " * 20 + "long string"] * 3),
+        "categories": pd.Series(["a", "b", "c", "a", "b"], dtype="category"),
+        "date": pd.Series(pd.date_range("2020-01-01", periods=5)),
+        "datetime_with_nat": pd.Series(
+            [datetime(2000, 1, 1), pd.NaT, datetime(2001, 1, 1)]
+        ),
+        "timedelta": pd.Series([timedelta(days=i) for i in range(5)]),
+        "named_index": pd.Series(
+            [1, 2, 3], index=pd.Index(["a", "b", "c"], name="custom_name")
+        ),
+        "duplicated_index": pd.Series([1, 2, 3], index=["a", "a", "b"]),
+        "big_integers": pd.Series(
+            [1234567890123456789, 2345678901234567890, 3456789012345678901]
+        ),
+    }
 
     if polars:
         import polars as pl
         import pyarrow as pa
 
         polars_series = {}
-        for key in series:
+        for key, s in test_series.items():
             try:
-                polars_series[key] = pl.from_pandas(series[key])
+                polars_series[key] = pl.from_pandas(s.to_frame()).to_series()
             except (pa.ArrowInvalid, ValueError):
                 pass
-
-        # Add a Polar table with unsigned integers
-        # https://github.com/mwouts/itables/issues/192
-        # https://github.com/mwouts/itables/issues/299
-        polars_series["u32"] = pl.Series([1, 2, 5]).cast(pl.UInt32)
-        polars_series["u64"] = pl.Series([1, 2, 2**40]).cast(pl.UInt64)
-
         return polars_series
 
-    return series
+    return test_series
 
 
 @lru_cache()

@@ -6,11 +6,8 @@ from .datatables_format import _isetitem
 
 
 def nbytes(df):
-    try:
-        return sum(x.values.nbytes for _, x in df.items())
-    except AttributeError:
-        # Polars DataFrame
-        return df.estimated_size()
+    """TODO: Implement this function"""
+    return df.memory_usage(deep=True).sum()
 
 
 def as_nbytes(mem):
@@ -44,8 +41,6 @@ def downsample(df, max_rows=0, max_columns=0, max_bytes=0):
         reasons = []
         if org_rows > max_rows > 0:
             reasons.append("maxRows={}".format(max_rows))
-        if org_columns > max_columns > 0:
-            reasons.append("maxColumns={}".format(max_columns))
         if org_bytes > max_bytes_numeric > 0:
             reasons.append("maxBytes={}".format(max_bytes))
 

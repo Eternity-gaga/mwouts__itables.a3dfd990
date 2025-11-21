@@ -68,8 +68,6 @@ class ITable(anywidget.AnyWidget):
             selected_rows = self.selected_rows
         if caption is None:
             caption = self.caption
-        if "classes" not in kwargs:
-            kwargs["classes"] = self.classes
         if "style" not in kwargs:
             kwargs["style"] = self.style
 
@@ -104,12 +102,17 @@ class ITable(anywidget.AnyWidget):
         self.selected_rows = other_args.pop("selected_rows")
 
     def _update_dt_args(self, dt_args):
+        """Update the DataTable arguments and return whether any changes were made"""
         changed = False
         for key, value in dt_args.items():
-            if key not in self._dt_args or (self._dt_args[key] != value):
-                self._dt_args[key] = value
+            if key not in self._dt_args or self._dt_args[key] != value:
                 changed = True
-
+                self._dt_args[key] = value
+        # Also check for keys that were removed
+        for key in list(self._dt_args.keys()):
+            if key not in dt_args:
+                changed = True
+                del self._dt_args[key]
         return changed
 
     @property
