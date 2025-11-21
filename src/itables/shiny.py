@@ -24,7 +24,7 @@ def init_itables(
     html = read_package_file("html/init_datatables.html")
 
     if not connected:
-        html = html + "\n" + generate_init_offline_itables_html(dt_bundle)
+        html = generate_init_offline_itables_html(dt_bundle) + html + "\n"
 
     return html
 
