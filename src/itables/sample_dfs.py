@@ -70,9 +70,8 @@ def get_countries(html=True):
 
 def get_population():
     """A Pandas Series with the world population (from the world bank data)"""
-    return pd.read_csv(find_package_file("samples/population.csv")).set_index(
-        "Country"
-    )["SP.POP.TOTL"]
+    df = pd.read_csv(find_package_file("samples/population.csv"))
+    return df.set_index("country")["population"]
 
 
 def get_indicators():
@@ -285,14 +284,6 @@ def get_dict_of_test_dfs(N=100, M=100, polars=False):
 
 def get_dict_of_test_series(polars=False):
     series = {}
-    for df_name, df in get_dict_of_test_dfs().items():
-        if len(df.columns) > 6:
-            continue
-        for col in df.columns:
-            # Case of duplicate columns
-            if not isinstance(df[col], pd.Series):
-                continue
-            series["{}.{}".format(df_name, col)] = df[col]
 
     if polars:
         import polars as pl
@@ -314,6 +305,14 @@ def get_dict_of_test_series(polars=False):
         return polars_series
 
     return series
+    for df_name, df in get_dict_of_test_dfs().items():
+        if len(df.columns) > 6:
+            continue
+        for col in df.columns:
+            # Case of duplicate columns
+            if not isinstance(df[col], pd.Series):
+                continue
+            series["{}.{}".format(df_name, col)] = df[col]
 
 
 @lru_cache()
