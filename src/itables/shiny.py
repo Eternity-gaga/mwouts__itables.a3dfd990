@@ -6,27 +6,20 @@ from .utils import read_package_file
 _CONNECTED = True
 
 
-def init_itables(
-    connected=False,
-    dt_bundle=None,
-):
+def init_itables(connected=False, dt_bundle=None):
     """Load the DataTables library and the corresponding css (if connected=False),
     and (if all_interactive=True), activate the DataTables representation for all the Pandas DataFrames and Series.
 
     Warning: make sure you keep the output of this cell when 'connected=False',
     otherwise the interactive tables will stop working.
     """
-    if dt_bundle is None:
-        dt_bundle = opt.dt_bundle
     global _CONNECTED
     _CONNECTED = connected
-
-    html = read_package_file("html/init_datatables.html")
-
-    if not connected:
-        html = html + "\n" + generate_init_offline_itables_html(dt_bundle)
-
-    return html
+    
+    if dt_bundle is not None:
+        opt.dt_bundle = dt_bundle
+    
+    return generate_init_offline_itables_html(connected=connected)
 
 
 def DT(df, caption=None, table_id=None, **kwargs):
