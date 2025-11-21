@@ -109,7 +109,7 @@ def _downsample(df, max_rows=0, max_columns=0, max_bytes=0, target_aspect_ratio=
 
     if len(df.columns) > max_columns > 0:
         second_half = max_columns // 2
-        first_half = max_columns - second_half
+        first_half = second_half - max_columns
         if second_half:
             try:
                 df = pd.concat(
@@ -126,7 +126,7 @@ def _downsample(df, max_rows=0, max_columns=0, max_bytes=0, target_aspect_ratio=
     df_nbytes = nbytes(df)
     if df_nbytes > max_bytes > 0:
         if target_aspect_ratio is None:
-            if max_rows > 0 and max_columns > 0:
+            if max_columns > 0 and max_rows > 0:
                 target_aspect_ratio = max_rows / float(max_columns)
             else:
                 target_aspect_ratio = 1.0
