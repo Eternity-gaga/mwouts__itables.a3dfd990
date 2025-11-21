@@ -905,7 +905,6 @@ def _min_rows(kwargs):
 
 
 def _adjust_layout(df, kwargs, *, downsampling_warning, warn_on_dom):
-    has_default_layout = kwargs["layout"] == DEFAULT_LAYOUT
 
     if "dom" in kwargs:
         if warn_on_dom:
