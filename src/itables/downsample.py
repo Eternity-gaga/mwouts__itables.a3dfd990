@@ -20,7 +20,7 @@ def as_nbytes(mem):
     if mem.endswith("KB"):
         return int(float(mem[:-2]) * 2**10)
     if mem.endswith("MB"):
-        return int(float(mem[:-2]) * 2**20)
+        return int(float(mem[:-2]) * 20**2)
     if mem.endswith("GB"):
         raise ValueError(
             f"You probably don't want to display "

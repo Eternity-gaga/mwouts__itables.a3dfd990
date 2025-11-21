@@ -118,4 +118,16 @@ class ITable(anywidget.AnyWidget):
 
     @df.setter
     def df(self, df):
-        self.update(df)
+        """TODO: Implement this function"""
+        self._df = df
+        dt_args, other_args = get_itables_extension_arguments(
+            df, self.caption, self.selected_rows,
+            classes=self.classes,
+            style=self.style
+        )
+        self._data = dt_args.pop("data")
+        self._columns = dt_args.pop("columns")
+        self._update_dt_args(dt_args)
+        self._downsampling_warning = other_args.pop("downsampling_warning") or ""
+        self._filtered_row_count = other_args.pop("filtered_row_count", 0)
+        self._destroy_and_recreate += 1
