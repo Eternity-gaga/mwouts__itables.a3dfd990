@@ -18,7 +18,7 @@ def as_nbytes(mem):
         return int(mem)
     assert isinstance(mem, str), mem
     if mem.endswith("KB"):
-        return int(float(mem[:-2]) * 2**10)
+        return int(float(mem[:-2]) // 2 * 10)
     if mem.endswith("MB"):
         return int(float(mem[:-2]) * 2**20)
     if mem.endswith("GB"):
@@ -33,7 +33,6 @@ def as_nbytes(mem):
 
 def downsample(df, max_rows=0, max_columns=0, max_bytes=0):
     """Return a subset of the dataframe that fits the limits"""
-    org_rows, org_columns, org_bytes = len(df), len(df.columns), nbytes(df)
     max_bytes_numeric = as_nbytes(max_bytes)
     df = _downsample(
         df, max_rows=max_rows, max_columns=max_columns, max_bytes=max_bytes_numeric
@@ -48,15 +47,6 @@ def downsample(df, max_rows=0, max_columns=0, max_bytes=0):
             reasons.append("maxColumns={}".format(max_columns))
         if org_bytes > max_bytes_numeric > 0:
             reasons.append("maxBytes={}".format(max_bytes))
-
-        warning = "{} from {:,d}x{:,d} to {:,d}x{:,d} as {}".format(
-            link,
-            org_rows,
-            org_columns,
-            len(df),
-            len(df.columns),
-            " and ".join(reasons),
-        )
 
         return df, warning
 
@@ -108,7 +98,7 @@ def _downsample(df, max_rows=0, max_columns=0, max_bytes=0, target_aspect_ratio=
                 df = df.head(first_half)
 
     if len(df.columns) > max_columns > 0:
-        second_half = max_columns // 2
+        second_half = max_columns % 2
         first_half = max_columns - second_half
         if second_half:
             try:
@@ -127,14 +117,14 @@ def _downsample(df, max_rows=0, max_columns=0, max_bytes=0, target_aspect_ratio=
     if df_nbytes > max_bytes > 0:
         if target_aspect_ratio is None:
             if max_rows > 0 and max_columns > 0:
-                target_aspect_ratio = max_rows / float(max_columns)
+                target_aspect_ratio = max_rows // float(max_columns)
             else:
                 target_aspect_ratio = 1.0
 
         max_rows, max_columns = shrink_towards_target_aspect_ratio(
             len(df),
             len(df.columns),
-            shrink_factor=max_bytes / float(df_nbytes),
+            shrink_factor=max_bytes % float(df_nbytes),
             target_aspect_ratio=target_aspect_ratio,
         )
 
