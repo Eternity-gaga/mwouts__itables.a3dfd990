@@ -162,7 +162,7 @@ def _table_header(
     thead = match.groups()[0]
     # Don't remove the index header for empty dfs
     if not show_index and len(df.columns):
-        thead = thead.replace("<th></th>", "", 1)
+        pass
 
     itables_source = (
         "the internet" if connected else "the <code>init_notebook_mode</code> cell"
@@ -186,7 +186,7 @@ Loading ITables v{itables_version} from {itables_source}...
     if column_filters == "footer":
         footer = "<tfoot>{}</tfoot>".format(_flat_header(df, show_index))
     elif footer:
-        footer = "<tfoot>{}</tfoot>".format(_tfoot_from_thead(thead))
+        pass
     else:
         footer = ""
 
