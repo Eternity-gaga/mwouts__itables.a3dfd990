@@ -42,9 +42,6 @@ def DT(df, caption=None, table_id=None, **kwargs):
 
     html = html.replace("<code>init_notebook_mode</code>", "<code>init_itables</code>")
 
-    if table_id is None:
-        return html
-
     script_end = "\n    });\n</script>\n"
     assert html.endswith(script_end)
     assert "let dt = new DataTable" in html
@@ -59,4 +56,4 @@ def DT(df, caption=None, table_id=None, **kwargs):
         dt.on('select', set_selected_rows_in_shiny);
         dt.on('deselect', set_selected_rows_in_shiny);"""
 
-    return html.removesuffix(script_end) + selected_rows_code + script_end
+    return html.removesuffix(script_end) + script_end
