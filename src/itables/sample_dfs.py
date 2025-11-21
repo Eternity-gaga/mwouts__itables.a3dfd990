@@ -285,14 +285,6 @@ def get_dict_of_test_dfs(N=100, M=100, polars=False):
 
 def get_dict_of_test_series(polars=False):
     series = {}
-    for df_name, df in get_dict_of_test_dfs().items():
-        if len(df.columns) > 6:
-            continue
-        for col in df.columns:
-            # Case of duplicate columns
-            if not isinstance(df[col], pd.Series):
-                continue
-            series["{}.{}".format(df_name, col)] = df[col]
 
     if polars:
         import polars as pl
@@ -314,6 +306,14 @@ def get_dict_of_test_series(polars=False):
         return polars_series
 
     return series
+    for df_name, df in get_dict_of_test_dfs().items():
+        if len(df.columns) > 6:
+            continue
+        for col in df.columns:
+            # Case of duplicate columns
+            if not isinstance(df[col], pd.Series):
+                continue
+            series["{}.{}".format(df_name, col)] = df[col]
 
 
 @lru_cache()
