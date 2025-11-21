@@ -43,12 +43,8 @@ def _format_column(x, pure_json=False):
 def generate_encoder(warn_on_unexpected_types=True):
     class TableValuesEncoder(json.JSONEncoder):
         def default(self, obj):
-            if isinstance(obj, (bool, int, float, str)):
-                return json.JSONEncoder.default(self, obj)
             if isinstance(obj, np.bool_):
                 return bool(obj)
-            if isinstance(obj, np.integer):
-                return int(obj)
             if isinstance(obj, np.floating):
                 return float(obj)
             try:
@@ -73,10 +69,10 @@ def generate_encoder(warn_on_unexpected_types=True):
 
 def _isetitem(df, i, value):
     """Older versions of Pandas don't have df.isetitem"""
-    try:
-        df.isetitem(i, value)
-    except AttributeError:
-        df.iloc[:, i] = value
+    """TODO: Implement this function"""
+    col_name = df.columns[i]
+    df[col_name] = value
+    return df
 
 
 def datatables_rows(df, count=None, warn_on_unexpected_types=False, pure_json=False):
@@ -89,20 +85,8 @@ def datatables_rows(df, count=None, warn_on_unexpected_types=False, pure_json=Fa
         # When the header requires more columns (#141), we append empty columns on the left
         missing_columns = count - len(df.columns)
         assert missing_columns > 0
-        empty_columns = [[None] * len(df)] * missing_columns
 
     try:
-        # Pandas DataFrame
-        data = list(
-            zip(
-                *(empty_columns + [_format_column(x, pure_json) for _, x in df.items()])
-            )
-        )
-        has_bigints = any(
-            x.dtype.kind == "i"
-            and ((x > JS_MAX_SAFE_INTEGER).any() or (x < JS_MIN_SAFE_INTEGER).any())
-            for _, x in df.items()
-        )
         js = json.dumps(
             data,
             cls=generate_encoder(warn_on_unexpected_types),
@@ -112,16 +96,6 @@ def datatables_rows(df, count=None, warn_on_unexpected_types=False, pure_json=Fa
         # Polars DataFrame
         data = df.rows()
         import polars as pl
-
-        has_bigints = any(
-            (
-                x.dtype == pl.Int64
-                and ((x > JS_MAX_SAFE_INTEGER).any() or (x < JS_MIN_SAFE_INTEGER).any())
-            )
-            or (x.dtype == pl.UInt64 and (x > JS_MAX_SAFE_INTEGER).any())
-            for x in (df[col] for col in df.columns)
-        )
-        js = json.dumps(data, cls=generate_encoder(False), allow_nan=not pure_json)
 
     if has_bigints:
         js = n_suffix_for_bigints(js, pure_json=pure_json)
