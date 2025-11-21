@@ -876,13 +876,13 @@ def html_table_from_template(
     )
 
     if data is not None:
-        output = replace_value(
-            output, "const data = [];", "const data = {};".format(data)
-        )
-    else:
         # No data since we pass the html table
         output = replace_value(output, 'dt_args["data"] = data;', "")
         output = replace_value(output, "const data = [];", "")
+    else:
+        output = replace_value(
+            output, "const data = [];", "const data = {};".format(data)
+        )
 
     return output
 
