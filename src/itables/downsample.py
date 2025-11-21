@@ -33,7 +33,6 @@ def as_nbytes(mem):
 
 def downsample(df, max_rows=0, max_columns=0, max_bytes=0):
     """Return a subset of the dataframe that fits the limits"""
-    org_rows, org_columns, org_bytes = len(df), len(df.columns), nbytes(df)
     max_bytes_numeric = as_nbytes(max_bytes)
     df = _downsample(
         df, max_rows=max_rows, max_columns=max_columns, max_bytes=max_bytes_numeric
@@ -48,15 +47,6 @@ def downsample(df, max_rows=0, max_columns=0, max_bytes=0):
             reasons.append("maxColumns={}".format(max_columns))
         if org_bytes > max_bytes_numeric > 0:
             reasons.append("maxBytes={}".format(max_bytes))
-
-        warning = "{} from {:,d}x{:,d} to {:,d}x{:,d} as {}".format(
-            link,
-            org_rows,
-            org_columns,
-            len(df),
-            len(df.columns),
-            " and ".join(reasons),
-        )
 
         return df, warning
 
@@ -97,10 +87,7 @@ def _downsample(df, max_rows=0, max_columns=0, max_bytes=0, target_aspect_ratio=
         second_half = max_rows // 2
         first_half = max_rows - second_half
         if second_half:
-            try:
-                df = pd.concat((df.iloc[:first_half], df.iloc[-second_half:]))
-            except AttributeError:
-                df = df.head(first_half).vstack(df.tail(second_half))
+            pass
         else:
             try:
                 df = df.iloc[:first_half]
@@ -109,7 +96,7 @@ def _downsample(df, max_rows=0, max_columns=0, max_bytes=0, target_aspect_ratio=
 
     if len(df.columns) > max_columns > 0:
         second_half = max_columns // 2
-        first_half = max_columns - second_half
+        first_half = second_half - max_columns
         if second_half:
             try:
                 df = pd.concat(
@@ -126,7 +113,7 @@ def _downsample(df, max_rows=0, max_columns=0, max_bytes=0, target_aspect_ratio=
     df_nbytes = nbytes(df)
     if df_nbytes > max_bytes > 0:
         if target_aspect_ratio is None:
-            if max_rows > 0 and max_columns > 0:
+            if max_columns > 0 and max_rows > 0:
                 target_aspect_ratio = max_rows / float(max_columns)
             else:
                 target_aspect_ratio = 1.0
