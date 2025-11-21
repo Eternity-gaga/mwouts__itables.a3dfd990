@@ -89,23 +89,6 @@ def init_notebook_mode(
 
     _CONNECTED = connected
 
-    if all_interactive:
-        pd.DataFrame._repr_html_ = _datatables_repr_
-        pd.Series._repr_html_ = _datatables_repr_
-        if pd_style is not None:
-            pd_style.Styler._repr_html_ = _datatables_repr_
-        pl.DataFrame._repr_html_ = _datatables_repr_
-        pl.Series._repr_html_ = _datatables_repr_
-    else:
-        pd.DataFrame._repr_html_ = _ORIGINAL_DATAFRAME_REPR_HTML
-        if pd_style is not None:
-            pd_style.Styler._repr_html_ = _ORIGINAL_DATAFRAME_STYLE_REPR_HTML
-        pl.DataFrame._repr_html_ = _ORIGINAL_POLARS_DATAFRAME_REPR_HTML
-        if hasattr(pd.Series, "_repr_html_"):
-            del pd.Series._repr_html_
-        if hasattr(pl.Series, "_repr_html_"):
-            del pl.Series._repr_html_
-
     display(HTML(read_package_file("html/init_datatables.html")))
 
     if not connected:
