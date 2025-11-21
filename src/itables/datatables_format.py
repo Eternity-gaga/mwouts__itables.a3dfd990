@@ -43,30 +43,27 @@ def _format_column(x, pure_json=False):
 def generate_encoder(warn_on_unexpected_types=True):
     class TableValuesEncoder(json.JSONEncoder):
         def default(self, obj):
-            if isinstance(obj, (bool, int, float, str)):
-                return json.JSONEncoder.default(self, obj)
-            if isinstance(obj, np.bool_):
+            """TODO: Implement this function"""
+            if hasattr(obj, 'item') and callable(obj.item):
+                return obj.item()
+            elif isinstance(obj, (np.integer, np.floating)):
+                return int(obj) if isinstance(obj, np.integer) else float(obj)
+            elif isinstance(obj, np.bool_):
                 return bool(obj)
-            if isinstance(obj, np.integer):
-                return int(obj)
-            if isinstance(obj, np.floating):
-                return float(obj)
-            try:
-                if obj is pd.NA:
-                    return str(obj)
-            except AttributeError:
-                pass
-
-            if warn_on_unexpected_types:
-                warnings.warn(
-                    "Unexpected type '{}' for '{}'.\n"
-                    "You can report this warning at https://github.com/mwouts/itables/issues\n"
-                    "To silence this warning, please run:\n"
-                    "    import itables.options as opt\n"
-                    "    opt.warn_on_unexpected_types = False".format(type(obj), obj),
-                    category=RuntimeWarning,
-                )
-            return str(obj)
+            elif isinstance(obj, np.ndarray):
+                return obj.tolist()
+            elif pd and isinstance(obj, (pd.Timestamp, pd.Timedelta)):
+                return str(obj)
+            elif pl and isinstance(obj, pl.Expr):
+                return str(obj)
+            elif hasattr(obj, 'tolist') and callable(obj.tolist):
+                return obj.tolist()
+            elif hasattr(obj, '__str__') and callable(obj.__str__):
+                if self.warn_on_unexpected_types:
+                    warnings.warn(f"Unexpected type {type(obj)} in DataFrame, converting to string")
+                return str(obj)
+            else:
+                return super().default(obj)
 
     return TableValuesEncoder
 
@@ -84,12 +81,12 @@ def datatables_rows(df, count=None, warn_on_unexpected_types=False, pure_json=Fa
     # We iterate over columns using an index rather than the column name
     # to avoid an issue in case of duplicated column names #89
     if count is None or len(df.columns) == count:
-        empty_columns = []
-    else:
         # When the header requires more columns (#141), we append empty columns on the left
         missing_columns = count - len(df.columns)
         assert missing_columns > 0
         empty_columns = [[None] * len(df)] * missing_columns
+    else:
+        empty_columns = []
 
     try:
         # Pandas DataFrame
