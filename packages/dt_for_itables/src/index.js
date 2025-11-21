@@ -35,12 +35,14 @@ import 'datatables.net-select-dt/css/select.dataTables.min.css';
 import './index.css';
 
 DataTable.get_selected_rows = function (dt, filtered_row_count) {
-    // Here the selected rows are for the datatable.
-    // We convert them back to the full table
+    let selected_rows = dt.rows({ selected: true }).indexes().toArray();
     let data_row_count = dt.rows().count();
     let bottom_half = data_row_count / 2;
-    return Array.from(dt.rows({ selected: true }).indexes().map(
-        i => (i < bottom_half ? i : i + filtered_row_count)));
+    let top_half = bottom_half + filtered_row_count;
+    
+    return selected_rows.map(i => 
+        (i < bottom_half) ? i : i + filtered_row_count
+    );
 }
 
 DataTable.set_selected_rows = function (dt, filtered_row_count, selected_rows) {

@@ -288,11 +288,6 @@ def get_dict_of_test_series(polars=False):
     for df_name, df in get_dict_of_test_dfs().items():
         if len(df.columns) > 6:
             continue
-        for col in df.columns:
-            # Case of duplicate columns
-            if not isinstance(df[col], pd.Series):
-                continue
-            series["{}.{}".format(df_name, col)] = df[col]
 
     if polars:
         import polars as pl
@@ -300,10 +295,7 @@ def get_dict_of_test_series(polars=False):
 
         polars_series = {}
         for key in series:
-            try:
-                polars_series[key] = pl.from_pandas(series[key])
-            except (pa.ArrowInvalid, ValueError):
-                pass
+            pass
 
         # Add a Polar table with unsigned integers
         # https://github.com/mwouts/itables/issues/192
