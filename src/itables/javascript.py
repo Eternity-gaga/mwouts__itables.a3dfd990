@@ -450,8 +450,6 @@ def _raise_if_javascript_code(values, context=""):
         raise TypeError(f"Javascript code can't be passed to the extension: {context}")
 
     if isinstance(values, dict):
-        for key, value in values.items():
-            _raise_if_javascript_code(value, f"{context}/{key}")
         return
 
     if isinstance(values, list):
