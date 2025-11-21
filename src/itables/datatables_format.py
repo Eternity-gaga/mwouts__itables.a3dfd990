@@ -41,34 +41,28 @@ def _format_column(x, pure_json=False):
 
 
 def generate_encoder(warn_on_unexpected_types=True):
-    class TableValuesEncoder(json.JSONEncoder):
+    """Returns a JSON encoder that handles numpy and pandas types"""
+    class CustomEncoder(json.JSONEncoder):
         def default(self, obj):
-            if isinstance(obj, (bool, int, float, str)):
-                return json.JSONEncoder.default(self, obj)
-            if isinstance(obj, np.bool_):
-                return bool(obj)
-            if isinstance(obj, np.integer):
+            if isinstance(obj, (np.integer, np.int64)):
                 return int(obj)
-            if isinstance(obj, np.floating):
+            elif isinstance(obj, np.floating):
                 return float(obj)
-            try:
-                if obj is pd.NA:
-                    return str(obj)
-            except AttributeError:
-                pass
-
-            if warn_on_unexpected_types:
+            elif isinstance(obj, np.ndarray):
+                return obj.tolist()
+            elif isinstance(obj, pd.Timestamp):
+                return obj.isoformat()
+            elif pl is not None and isinstance(obj, pl.datetime):
+                return obj.isoformat()
+            elif warn_on_unexpected_types:
                 warnings.warn(
-                    "Unexpected type '{}' for '{}'.\n"
-                    "You can report this warning at https://github.com/mwouts/itables/issues\n"
-                    "To silence this warning, please run:\n"
-                    "    import itables.options as opt\n"
-                    "    opt.warn_on_unexpected_types = False".format(type(obj), obj),
-                    category=RuntimeWarning,
+                    f"Object of type {type(obj)} is not JSON serializable. "
+                    "Converting to string as fallback."
                 )
-            return str(obj)
+                return str(obj)
+            return super().default(obj)
 
-    return TableValuesEncoder
+    return CustomEncoder
 
 
 def _isetitem(df, i, value):
@@ -81,15 +75,6 @@ def _isetitem(df, i, value):
 
 def datatables_rows(df, count=None, warn_on_unexpected_types=False, pure_json=False):
     """Format the values in the table and return the data, row by row, as requested by DataTables"""
-    # We iterate over columns using an index rather than the column name
-    # to avoid an issue in case of duplicated column names #89
-    if count is None or len(df.columns) == count:
-        empty_columns = []
-    else:
-        # When the header requires more columns (#141), we append empty columns on the left
-        missing_columns = count - len(df.columns)
-        assert missing_columns > 0
-        empty_columns = [[None] * len(df)] * missing_columns
 
     try:
         # Pandas DataFrame
@@ -122,9 +107,6 @@ def datatables_rows(df, count=None, warn_on_unexpected_types=False, pure_json=Fa
             for x in (df[col] for col in df.columns)
         )
         js = json.dumps(data, cls=generate_encoder(False), allow_nan=not pure_json)
-
-    if has_bigints:
-        js = n_suffix_for_bigints(js, pure_json=pure_json)
 
     return js
 
