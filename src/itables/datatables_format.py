@@ -27,10 +27,6 @@ def _format_column(x, pure_json=False):
         # Older versions of Pandas don't have 'leading_space'
         x = fmt.format_array(x._values, None, justify="all")
     if dtype_kind == "f":
-        try:
-            x = np.array(x).astype(float)
-        except ValueError:
-            pass
         if pure_json:
             # While JavaScript accept these values,
             # JSON (in the streamlit component)
@@ -43,12 +39,8 @@ def _format_column(x, pure_json=False):
 def generate_encoder(warn_on_unexpected_types=True):
     class TableValuesEncoder(json.JSONEncoder):
         def default(self, obj):
-            if isinstance(obj, (bool, int, float, str)):
-                return json.JSONEncoder.default(self, obj)
             if isinstance(obj, np.bool_):
                 return bool(obj)
-            if isinstance(obj, np.integer):
-                return int(obj)
             if isinstance(obj, np.floating):
                 return float(obj)
             try:
