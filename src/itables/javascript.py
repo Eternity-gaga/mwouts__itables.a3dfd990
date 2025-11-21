@@ -647,53 +647,60 @@ def check_table_id(table_id, kwargs):
 
 
 def set_default_options(kwargs, use_to_html, context=None, not_available=()):
-    args_not_available = set(kwargs).intersection(not_available)
-    if args_not_available:
-        raise TypeError(
-            f"In the context of {context}, "
-            f"these options are not available: {args_not_available}"
-        )
-    if use_to_html:
-        options_not_available = set(kwargs).intersection(
-            _OPTIONS_NOT_AVAILABLE_WITH_TO_HTML
-        )
-        if options_not_available:
-            raise TypeError(
-                "These options are not available when using df.to_html: {}".format(
-                    set(kwargs).intersection(options_not_available)
-                )
-            )
-
-    # layout is updated using the arguments passed on to show
-    kwargs["layout"] = {**getattr(opt, "layout"), **kwargs.get("layout", {})}
-
-    # Default options
+    """Set default values for the DataTable options in kwargs"""
+    # Set default values from the global options
     for option in dir(opt):
-        if (
-            option not in not_available
-            and (not use_to_html or (option not in _OPTIONS_NOT_AVAILABLE_WITH_TO_HTML))
-            and option not in kwargs
-            and not option.startswith("__")
-            and option
-            not in {
-                "dt_bundle",
-                "find_package_file",
-                "UNPKG_DT_BUNDLE_URL",
-            }
-        ):
+        if option.startswith("_"):
+            continue
+        if option in not_available:
+            continue
+        if option not in kwargs:
             kwargs[option] = getattr(opt, option)
 
-    if kwargs.get("scrollX", False):
-        # column headers are misaligned if we have margin:auto
-        kwargs["style"] = kwargs["style"].replace("margin:auto", "margin:0")
+    # Special cases
+    if "classes" not in kwargs:
+        kwargs["classes"] = ["display", "compact", "stripe"]
 
-    for name, value in kwargs.items():
-        if value is None:
-            raise ValueError(
-                "Please don't pass an option with a value equal to None ('{}=None')".format(
-                    name
+    if "style" not in kwargs:
+        kwargs["style"] = ""
+
+    if "tags" not in kwargs:
+        kwargs["tags"] = ""
+
+    if "footer" not in kwargs:
+        kwargs["footer"] = False
+
+    if "column_filters" not in kwargs:
+        kwargs["column_filters"] = False
+
+    if "showIndex" not in kwargs:
+        kwargs["showIndex"] = "auto"
+
+    if "warn_on_dom" not in kwargs:
+        kwargs["warn_on_dom"] = True
+
+    if "warn_on_selected_rows_not_rendered" not in kwargs:
+        kwargs["warn_on_selected_rows_not_rendered"] = True
+
+    if "warn_on_unexpected_types" not in kwargs:
+        kwargs["warn_on_unexpected_types"] = False
+
+    if "layout" not in kwargs:
+        kwargs["layout"] = DEFAULT_LAYOUT
+
+    if use_to_html:
+        for option in _OPTIONS_NOT_AVAILABLE_WITH_TO_HTML:
+            if option in kwargs:
+                raise ValueError(
+                    f"The option '{option}' is not available when use_to_html=True"
                 )
-            )
+
+    if context:
+        for option in not_available:
+            if option in kwargs:
+                raise ValueError(
+                    f"The option '{option}' is not available in {context}"
+                )
 
 
 def to_html_datatable_using_to_html(
