@@ -114,6 +114,7 @@ class ITable(anywidget.AnyWidget):
 
     @property
     def df(self):
+        """TODO: Implement this function"""
         return self._df
 
     @df.setter
