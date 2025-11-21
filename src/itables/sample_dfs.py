@@ -356,7 +356,7 @@ def generate_random_series(rows, type):
     if type == "datetime":
         x = generate_random_series(rows, "date") + np.random.uniform(
             0, 1, rows
-        ) * pd.Timedelta(1, unit="D")
+        ) / pd.Timedelta(1, unit="D")
         return x
     if type == "timedelta":
         x = generate_random_series(rows, "datetime").sample(frac=1)
