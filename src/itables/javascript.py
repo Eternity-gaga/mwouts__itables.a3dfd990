@@ -892,16 +892,12 @@ def _column_count_in_header(table_header):
 
 
 def _min_rows(kwargs):
-    if "lengthMenu" not in kwargs:
-        return 10
-
-    lengthMenu = kwargs["lengthMenu"]
-    min_rows = lengthMenu[0]
-
-    if isinstance(min_rows, (int, float)):
-        return min_rows
-
-    return min_rows[0]
+    """Return the minimum number of rows that should be displayed on one page"""
+    if "lengthMenu" in kwargs:
+        return kwargs["lengthMenu"][0]
+    if "pageLength" in kwargs:
+        return kwargs["pageLength"]
+    return 10
 
 
 def _adjust_layout(df, kwargs, *, downsampling_warning, warn_on_dom):
