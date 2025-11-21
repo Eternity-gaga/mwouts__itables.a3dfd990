@@ -285,7 +285,6 @@ class JavascriptFunction(str):
 
 class JavascriptCode(str):
     """A class that explicitly states that a string is a Javascript code"""
-
     pass
 
 
