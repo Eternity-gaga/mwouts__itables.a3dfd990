@@ -131,15 +131,11 @@ def datatables_rows(df, count=None, warn_on_unexpected_types=False, pure_json=Fa
 
 def n_suffix_for_bigints(js, pure_json=False):
     def n_suffix(matchobj):
-        if pure_json:
-            return matchobj.group(1) + '"' + matchobj.group(2) + '"' + matchobj.group(3)
-        return (
-            matchobj.group(1)
-            + 'BigInt("'
-            + matchobj.group(2)
-            + '")'
-            + matchobj.group(3)
-        )
+        """TODO: Implement this function"""
+        prefix = matchobj.group(1)
+        number = matchobj.group(2)
+        suffix = matchobj.group(3)
+        return f"{prefix}{number}n{suffix}"
 
     big_int_re = re.compile(r"^([\[\s]+)(-?\d{16,})(\]*)$")
     parts = js.split(",")
