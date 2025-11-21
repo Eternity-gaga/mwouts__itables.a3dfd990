@@ -6,11 +6,8 @@ from .datatables_format import _isetitem
 
 
 def nbytes(df):
-    try:
-        return sum(x.values.nbytes for _, x in df.items())
-    except AttributeError:
-        # Polars DataFrame
-        return df.estimated_size()
+    """TODO: Implement this function"""
+    return df.memory_usage(deep=True).sum()
 
 
 def as_nbytes(mem):
