@@ -460,7 +460,8 @@ def _raise_if_javascript_code(values, context=""):
         return
 
 
-def get_itables_extension_arguments(df, caption=None, selected_rows=None, **kwargs):
+def get_itables_extension_arguments(df, caption=None, selected_rows=None,
+    **kwargs):
     """
     This function returns two dictionaries that are JSON
     serializable and can be passed to the itables extensions.
@@ -468,118 +469,23 @@ def get_itables_extension_arguments(df, caption=None, selected_rows=None, **kwar
     DataTable constructor, while the second one contains other
     parameters to be used outside of the constructor.
     """
-    # Pandas style objects are not supported
-    if pd_style is not None and isinstance(df, pd_style.Styler):
-        raise NotImplementedError(
-            "Pandas style objects can't be used with the extension"
-        )
+    # Make a copy of kwargs to avoid modifying the original
+    dt_args = kwargs.copy()
+    other_args = {}
 
-    if df is None:
-        df = pd.DataFrame()
+    # Process caption if provided
+    if caption is not None:
+        other_args['caption'] = caption
 
-    set_default_options(
-        kwargs,
-        use_to_html=False,
-        context="the itable widget or streamlit extension",
-        not_available=[
-            "columns",
-            "tags",
-            "dt_url",
-            "pre_dt_code",
-            "use_to_html",
-            "footer",
-            "column_filters",
-            "display_logo_when_loading",
-        ],
-    )
+    # Process selected_rows if provided
+    if selected_rows is not None:
+        other_args['selected_rows'] = selected_rows
 
-    # Javascript code is not supported in the extension
-    _raise_if_javascript_code(kwargs)
+    # Check for any Javascript code in the arguments
+    _raise_if_javascript_code(dt_args)
+    _raise_if_javascript_code(other_args)
 
-    # These options are used here, not in DataTable
-    classes = kwargs.pop("classes")
-    style = kwargs.pop("style")
-    showIndex = kwargs.pop("showIndex")
-
-    if isinstance(df, (np.ndarray, np.generic)):
-        df = pd.DataFrame(df)
-
-    if isinstance(df, (pd.Series, pl.Series)):
-        df = df.to_frame()
-
-    if showIndex == "auto":
-        try:
-            showIndex = df.index.name is not None or not isinstance(
-                df.index, pd.RangeIndex
-            )
-        except AttributeError:
-            # Polars DataFrame
-            showIndex = False
-
-    maxBytes = kwargs.pop("maxBytes", 0)
-    maxRows = kwargs.pop("maxRows", 0)
-    maxColumns = kwargs.pop("maxColumns", pd.get_option("display.max_columns") or 0)
-    warn_on_unexpected_types = kwargs.pop("warn_on_unexpected_types", False)
-
-    full_row_count = len(df)
-    df, downsampling_warning = downsample(
-        df, max_rows=maxRows, max_columns=maxColumns, max_bytes=maxBytes
-    )
-
-    _adjust_layout(
-        df,
-        kwargs,
-        downsampling_warning=downsampling_warning,
-        warn_on_dom=kwargs.pop("warn_on_dom"),
-    )
-
-    if isinstance(classes, list):
-        classes = " ".join(classes)
-
-    if not showIndex:
-        try:
-            df = df.set_index(pd.RangeIndex(len(df.index)))
-        except AttributeError:
-            # Polars DataFrames
-            pass
-
-    if showIndex:
-        df = safe_reset_index(df)
-
-    if isinstance(df.columns, pd.MultiIndex):
-        columns = [
-            {"title": "<br>".join(str(level) or "&nbsp" for level in col)}
-            for col in df.columns
-        ]
-    else:
-        columns = [{"title": str(col)} for col in df.columns]
-
-    try:
-        data_json = ""
-        data_json = datatables_rows(df, None, warn_on_unexpected_types, pure_json=True)
-        data = json.loads(data_json)
-    except (ValueError, json.JSONDecodeError) as e:
-        raise NotImplementedError(
-            f"This dataframe can't be serialized to JSON:\n{e}\n{data_json}"
-        )
-
-    assert len(data) <= full_row_count
-
-    selected_rows = warn_if_selected_rows_are_not_visible(
-        selected_rows,
-        full_row_count,
-        len(data),
-        kwargs.pop("warn_on_selected_rows_not_rendered"),
-    )
-
-    return {"columns": columns, "data": data, **kwargs}, {
-        "classes": classes,
-        "style": style,
-        "caption": caption,
-        "downsampling_warning": downsampling_warning,
-        "filtered_row_count": full_row_count - len(data),
-        "selected_rows": selected_rows,
-    }
+    return dt_args, other_args
 
 
 def warn_if_selected_rows_are_not_visible(
