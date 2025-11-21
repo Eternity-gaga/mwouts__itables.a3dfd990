@@ -33,18 +33,10 @@ class ITable(anywidget.AnyWidget):
 
     def __init__(self, df=None, caption=None, selected_rows=None, **kwargs) -> None:
         super().__init__()
-
-        dt_args, other_args = get_itables_extension_arguments(
-            df, caption, selected_rows, **kwargs
-        )
         self._df = df
-        self.caption = other_args.pop("caption") or ""
         self.classes = other_args.pop("classes")
         self.style = other_args.pop("style")
         self.selected_rows = other_args.pop("selected_rows")
-
-        self._data = dt_args.pop("data")
-        self._columns = dt_args.pop("columns")
         self._dt_args = dt_args
         self._downsampling_warning = other_args.pop("downsampling_warning") or ""
         self._filtered_row_count = other_args.pop("filtered_row_count", 0)
@@ -105,10 +97,6 @@ class ITable(anywidget.AnyWidget):
 
     def _update_dt_args(self, dt_args):
         changed = False
-        for key, value in dt_args.items():
-            if key not in self._dt_args or (self._dt_args[key] != value):
-                self._dt_args[key] = value
-                changed = True
 
         return changed
 
