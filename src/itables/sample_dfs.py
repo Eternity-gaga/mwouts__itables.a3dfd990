@@ -274,10 +274,6 @@ def get_dict_of_test_dfs(N=100, M=100, polars=False):
                 # Polars dataframes require unique string names for columns.
                 # See https://github.com/pola-rs/polars/issues/18130
                 df.index = df.index.tolist()
-            try:
-                polars_dfs[key] = pl.from_pandas(df)
-            except (pa.ArrowInvalid, ValueError):
-                pass
         return polars_dfs
 
     return test_dfs
