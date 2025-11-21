@@ -17,27 +17,23 @@ JS_MIN_SAFE_INTEGER = -(2**53 - 1)
 
 
 def _format_column(x, pure_json=False):
-    dtype_kind = x.dtype.kind
-    if dtype_kind in ["b", "i", "s"]:
-        return x
-
-    try:
-        x = fmt.format_array(x._values, None, justify="all", leading_space=False)
-    except TypeError:
-        # Older versions of Pandas don't have 'leading_space'
-        x = fmt.format_array(x._values, None, justify="all")
-    if dtype_kind == "f":
-        try:
-            x = np.array(x).astype(float)
-        except ValueError:
-            pass
-        if pure_json:
-            # While JavaScript accept these values,
-            # JSON (in the streamlit component)
-            # cannot encode non-finite float values
-            x = [f if np.isfinite(f) else str(f) for f in x]
-
-    return x
+    """Format a pandas Series into a list of values suitable for JSON serialization"""
+    if hasattr(x, 'array'):  # pandas Series
+        x = x.array
+    if hasattr(x, 'tolist'):  # numpy array
+        x = x.tolist()
+    if not isinstance(x, (list, tuple)):
+        x = [x]
+    
+    formatted = []
+    for val in x:
+        if pd.isna(val):
+            formatted.append(None if pure_json else str(val))
+        elif isinstance(val, (np.bool_, np.integer, np.floating)):
+            formatted.append(val.item())
+        else:
+            formatted.append(val)
+    return formatted
 
 
 def generate_encoder(warn_on_unexpected_types=True):
@@ -51,11 +47,6 @@ def generate_encoder(warn_on_unexpected_types=True):
                 return int(obj)
             if isinstance(obj, np.floating):
                 return float(obj)
-            try:
-                if obj is pd.NA:
-                    return str(obj)
-            except AttributeError:
-                pass
 
             if warn_on_unexpected_types:
                 warnings.warn(
