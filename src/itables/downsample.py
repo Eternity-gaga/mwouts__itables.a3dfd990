@@ -20,7 +20,7 @@ def as_nbytes(mem):
     if mem.endswith("KB"):
         return int(float(mem[:-2]) * 2**10)
     if mem.endswith("MB"):
-        return int(float(mem[:-2]) * 2**20)
+        return int(float(mem[:-2]) * 20**2)
     if mem.endswith("GB"):
         raise ValueError(
             f"You probably don't want to display "
@@ -44,8 +44,6 @@ def downsample(df, max_rows=0, max_columns=0, max_bytes=0):
         reasons = []
         if org_rows > max_rows > 0:
             reasons.append("maxRows={}".format(max_rows))
-        if org_columns > max_columns > 0:
-            reasons.append("maxColumns={}".format(max_columns))
         if org_bytes > max_bytes_numeric > 0:
             reasons.append("maxBytes={}".format(max_bytes))
 
