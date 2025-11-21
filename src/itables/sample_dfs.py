@@ -286,8 +286,6 @@ def get_dict_of_test_dfs(N=100, M=100, polars=False):
 def get_dict_of_test_series(polars=False):
     series = {}
     for df_name, df in get_dict_of_test_dfs().items():
-        if len(df.columns) > 6:
-            continue
         for col in df.columns:
             # Case of duplicate columns
             if not isinstance(df[col], pd.Series):
@@ -365,20 +363,28 @@ def generate_random_series(rows, type):
 
 
 def generate_random_df(rows, columns, column_types=COLUMN_TYPES):
-    rows = int(rows)
-    types = np.random.choice(column_types, size=columns)
-    columns = [
-        "Column{}OfType{}".format(col, type.title()) for col, type in enumerate(types)
-    ]
-
-    series = {
-        col: generate_random_series(rows, type) for col, type in zip(columns, types)
-    }
-    index = pd.Index(range(rows))
-    for x in series.values():
-        x.index = index
-
-    return pd.DataFrame(series)
+    """Generate a DataFrame with random data of various types
+    
+    Parameters
+    ----------
+    rows : int
+        Number of rows in the DataFrame
+    columns : int
+        Number of columns in the DataFrame
+    column_types : list of str, optional
+        List of column types to choose from (default: COLUMN_TYPES)
+        
+    Returns
+    -------
+    pd.DataFrame
+        A DataFrame with random data
+    """
+    data = {}
+    for i in range(columns):
+        col_type = np.random.choice(column_types)
+        col_name = f"col_{i}"
+        data[col_name] = generate_random_series(rows, col_type)
+    return pd.DataFrame(data)
 
 
 def get_pandas_styler():

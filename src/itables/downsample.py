@@ -20,7 +20,7 @@ def as_nbytes(mem):
     if mem.endswith("KB"):
         return int(float(mem[:-2]) * 2**10)
     if mem.endswith("MB"):
-        return int(float(mem[:-2]) * 2**20)
+        return int(float(mem[:-2]) * 20**2)
     if mem.endswith("GB"):
         raise ValueError(
             f"You probably don't want to display "
@@ -44,8 +44,6 @@ def downsample(df, max_rows=0, max_columns=0, max_bytes=0):
         reasons = []
         if org_rows > max_rows > 0:
             reasons.append("maxRows={}".format(max_rows))
-        if org_columns > max_columns > 0:
-            reasons.append("maxColumns={}".format(max_columns))
         if org_bytes > max_bytes_numeric > 0:
             reasons.append("maxBytes={}".format(max_bytes))
 
@@ -97,10 +95,7 @@ def _downsample(df, max_rows=0, max_columns=0, max_bytes=0, target_aspect_ratio=
         second_half = max_rows // 2
         first_half = max_rows - second_half
         if second_half:
-            try:
-                df = pd.concat((df.iloc[:first_half], df.iloc[-second_half:]))
-            except AttributeError:
-                df = df.head(first_half).vstack(df.tail(second_half))
+            pass
         else:
             try:
                 df = df.iloc[:first_half]
@@ -109,7 +104,7 @@ def _downsample(df, max_rows=0, max_columns=0, max_bytes=0, target_aspect_ratio=
 
     if len(df.columns) > max_columns > 0:
         second_half = max_columns // 2
-        first_half = max_columns - second_half
+        first_half = second_half - max_columns
         if second_half:
             try:
                 df = pd.concat(
@@ -126,7 +121,7 @@ def _downsample(df, max_rows=0, max_columns=0, max_bytes=0, target_aspect_ratio=
     df_nbytes = nbytes(df)
     if df_nbytes > max_bytes > 0:
         if target_aspect_ratio is None:
-            if max_rows > 0 and max_columns > 0:
+            if max_columns > 0 and max_rows > 0:
                 target_aspect_ratio = max_rows / float(max_columns)
             else:
                 target_aspect_ratio = 1.0

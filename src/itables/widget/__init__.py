@@ -63,7 +63,7 @@ class ITable(anywidget.AnyWidget):
                 del kwargs[key]
 
         if df is None:
-            df = self._df
+            pass
         if selected_rows is None:
             selected_rows = self.selected_rows
         if caption is None:
@@ -76,8 +76,6 @@ class ITable(anywidget.AnyWidget):
         dt_args, other_args = get_itables_extension_arguments(
             df, caption, selected_rows, **kwargs
         )
-
-        self.classes = other_args.pop("classes")
         self.style = other_args.pop("style")
         self.caption = other_args.pop("caption")
 
@@ -90,7 +88,6 @@ class ITable(anywidget.AnyWidget):
                 dt_args
             )
         else:
-            self._df = df
             self._data = dt_args.pop("data")
             self._columns = dt_args.pop("columns")
             self._update_dt_args(dt_args)
@@ -104,12 +101,17 @@ class ITable(anywidget.AnyWidget):
         self.selected_rows = other_args.pop("selected_rows")
 
     def _update_dt_args(self, dt_args):
+        """Update the DataTable arguments and return whether any changes were made"""
         changed = False
         for key, value in dt_args.items():
-            if key not in self._dt_args or (self._dt_args[key] != value):
-                self._dt_args[key] = value
+            if key not in self._dt_args or self._dt_args[key] != value:
                 changed = True
-
+                self._dt_args[key] = value
+        # Also check for keys that were removed
+        for key in list(self._dt_args.keys()):
+            if key not in dt_args:
+                changed = True
+                del self._dt_args[key]
         return changed
 
     @property
@@ -118,4 +120,16 @@ class ITable(anywidget.AnyWidget):
 
     @df.setter
     def df(self, df):
-        self.update(df)
+        """TODO: Implement this function"""
+        self._df = df
+        dt_args, other_args = get_itables_extension_arguments(
+            df, self.caption, self.selected_rows,
+            classes=self.classes,
+            style=self.style
+        )
+        self._data = dt_args.pop("data")
+        self._columns = dt_args.pop("columns")
+        self._update_dt_args(dt_args)
+        self._downsampling_warning = other_args.pop("downsampling_warning") or ""
+        self._filtered_row_count = other_args.pop("filtered_row_count", 0)
+        self._destroy_and_recreate += 1
