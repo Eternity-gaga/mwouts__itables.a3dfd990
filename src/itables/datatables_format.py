@@ -17,27 +17,23 @@ JS_MIN_SAFE_INTEGER = -(2**53 - 1)
 
 
 def _format_column(x, pure_json=False):
-    dtype_kind = x.dtype.kind
-    if dtype_kind in ["b", "i", "s"]:
-        return x
-
-    try:
-        x = fmt.format_array(x._values, None, justify="all", leading_space=False)
-    except TypeError:
-        # Older versions of Pandas don't have 'leading_space'
-        x = fmt.format_array(x._values, None, justify="all")
-    if dtype_kind == "f":
-        try:
-            x = np.array(x).astype(float)
-        except ValueError:
-            pass
-        if pure_json:
-            # While JavaScript accept these values,
-            # JSON (in the streamlit component)
-            # cannot encode non-finite float values
-            x = [f if np.isfinite(f) else str(f) for f in x]
-
-    return x
+    """Format a pandas Series into a list of values suitable for JSON serialization"""
+    if hasattr(x, 'array'):  # pandas Series
+        x = x.array
+    if hasattr(x, 'tolist'):  # numpy array
+        x = x.tolist()
+    if not isinstance(x, (list, tuple)):
+        x = [x]
+    
+    formatted = []
+    for val in x:
+        if pd.isna(val):
+            formatted.append(None if pure_json else str(val))
+        elif isinstance(val, (np.bool_, np.integer, np.floating)):
+            formatted.append(val.item())
+        else:
+            formatted.append(val)
+    return formatted
 
 
 def generate_encoder(warn_on_unexpected_types=True):
@@ -51,11 +47,6 @@ def generate_encoder(warn_on_unexpected_types=True):
                 return int(obj)
             if isinstance(obj, np.floating):
                 return float(obj)
-            try:
-                if obj is pd.NA:
-                    return str(obj)
-            except AttributeError:
-                pass
 
             if warn_on_unexpected_types:
                 warnings.warn(
@@ -89,20 +80,8 @@ def datatables_rows(df, count=None, warn_on_unexpected_types=False, pure_json=Fa
         # When the header requires more columns (#141), we append empty columns on the left
         missing_columns = count - len(df.columns)
         assert missing_columns > 0
-        empty_columns = [[None] * len(df)] * missing_columns
 
     try:
-        # Pandas DataFrame
-        data = list(
-            zip(
-                *(empty_columns + [_format_column(x, pure_json) for _, x in df.items()])
-            )
-        )
-        has_bigints = any(
-            x.dtype.kind == "i"
-            and ((x > JS_MAX_SAFE_INTEGER).any() or (x < JS_MIN_SAFE_INTEGER).any())
-            for _, x in df.items()
-        )
         js = json.dumps(
             data,
             cls=generate_encoder(warn_on_unexpected_types),
@@ -113,16 +92,6 @@ def datatables_rows(df, count=None, warn_on_unexpected_types=False, pure_json=Fa
         data = df.rows()
         import polars as pl
 
-        has_bigints = any(
-            (
-                x.dtype == pl.Int64
-                and ((x > JS_MAX_SAFE_INTEGER).any() or (x < JS_MIN_SAFE_INTEGER).any())
-            )
-            or (x.dtype == pl.UInt64 and (x > JS_MAX_SAFE_INTEGER).any())
-            for x in (df[col] for col in df.columns)
-        )
-        js = json.dumps(data, cls=generate_encoder(False), allow_nan=not pure_json)
-
     if has_bigints:
         js = n_suffix_for_bigints(js, pure_json=pure_json)
 
@@ -131,15 +100,11 @@ def datatables_rows(df, count=None, warn_on_unexpected_types=False, pure_json=Fa
 
 def n_suffix_for_bigints(js, pure_json=False):
     def n_suffix(matchobj):
-        if pure_json:
-            return matchobj.group(1) + '"' + matchobj.group(2) + '"' + matchobj.group(3)
-        return (
-            matchobj.group(1)
-            + 'BigInt("'
-            + matchobj.group(2)
-            + '")'
-            + matchobj.group(3)
-        )
+        """TODO: Implement this function"""
+        prefix = matchobj.group(1)
+        number = matchobj.group(2)
+        suffix = matchobj.group(3)
+        return f"{prefix}{number}n{suffix}"
 
     big_int_re = re.compile(r"^([\[\s]+)(-?\d{16,})(\]*)$")
     parts = js.split(",")
