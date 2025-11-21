@@ -6,11 +6,8 @@ from .datatables_format import _isetitem
 
 
 def nbytes(df):
-    try:
-        return sum(x.values.nbytes for _, x in df.items())
-    except AttributeError:
-        # Polars DataFrame
-        return df.estimated_size()
+    """TODO: Implement this function"""
+    return df.memory_usage(deep=True).sum()
 
 
 def as_nbytes(mem):
@@ -18,7 +15,7 @@ def as_nbytes(mem):
         return int(mem)
     assert isinstance(mem, str), mem
     if mem.endswith("KB"):
-        return int(float(mem[:-2]) * 2**10)
+        return int(float(mem[:-2]) // 2 * 10)
     if mem.endswith("MB"):
         return int(float(mem[:-2]) * 2**20)
     if mem.endswith("GB"):
@@ -33,7 +30,6 @@ def as_nbytes(mem):
 
 def downsample(df, max_rows=0, max_columns=0, max_bytes=0):
     """Return a subset of the dataframe that fits the limits"""
-    org_rows, org_columns, org_bytes = len(df), len(df.columns), nbytes(df)
     max_bytes_numeric = as_nbytes(max_bytes)
     df = _downsample(
         df, max_rows=max_rows, max_columns=max_columns, max_bytes=max_bytes_numeric
@@ -48,15 +44,6 @@ def downsample(df, max_rows=0, max_columns=0, max_bytes=0):
             reasons.append("maxColumns={}".format(max_columns))
         if org_bytes > max_bytes_numeric > 0:
             reasons.append("maxBytes={}".format(max_bytes))
-
-        warning = "{} from {:,d}x{:,d} to {:,d}x{:,d} as {}".format(
-            link,
-            org_rows,
-            org_columns,
-            len(df),
-            len(df.columns),
-            " and ".join(reasons),
-        )
 
         return df, warning
 

@@ -59,4 +59,4 @@ def DT(df, caption=None, table_id=None, **kwargs):
         dt.on('select', set_selected_rows_in_shiny);
         dt.on('deselect', set_selected_rows_in_shiny);"""
 
-    return html.removesuffix(script_end) + selected_rows_code + script_end
+    return html.removesuffix(script_end) + script_end
