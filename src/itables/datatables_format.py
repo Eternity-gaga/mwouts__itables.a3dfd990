@@ -41,34 +41,28 @@ def _format_column(x, pure_json=False):
 
 
 def generate_encoder(warn_on_unexpected_types=True):
-    class TableValuesEncoder(json.JSONEncoder):
+    """Returns a JSON encoder that handles numpy and pandas types"""
+    class CustomEncoder(json.JSONEncoder):
         def default(self, obj):
-            if isinstance(obj, (bool, int, float, str)):
-                return json.JSONEncoder.default(self, obj)
-            if isinstance(obj, np.bool_):
-                return bool(obj)
-            if isinstance(obj, np.integer):
+            if isinstance(obj, (np.integer, np.int64)):
                 return int(obj)
-            if isinstance(obj, np.floating):
+            elif isinstance(obj, np.floating):
                 return float(obj)
-            try:
-                if obj is pd.NA:
-                    return str(obj)
-            except AttributeError:
-                pass
-
-            if warn_on_unexpected_types:
+            elif isinstance(obj, np.ndarray):
+                return obj.tolist()
+            elif isinstance(obj, pd.Timestamp):
+                return obj.isoformat()
+            elif pl is not None and isinstance(obj, pl.datetime):
+                return obj.isoformat()
+            elif warn_on_unexpected_types:
                 warnings.warn(
-                    "Unexpected type '{}' for '{}'.\n"
-                    "You can report this warning at https://github.com/mwouts/itables/issues\n"
-                    "To silence this warning, please run:\n"
-                    "    import itables.options as opt\n"
-                    "    opt.warn_on_unexpected_types = False".format(type(obj), obj),
-                    category=RuntimeWarning,
+                    f"Object of type {type(obj)} is not JSON serializable. "
+                    "Converting to string as fallback."
                 )
-            return str(obj)
+                return str(obj)
+            return super().default(obj)
 
-    return TableValuesEncoder
+    return CustomEncoder
 
 
 def _isetitem(df, i, value):
@@ -87,9 +81,9 @@ def datatables_rows(df, count=None, warn_on_unexpected_types=False, pure_json=Fa
         empty_columns = []
     else:
         # When the header requires more columns (#141), we append empty columns on the left
-        missing_columns = count - len(df.columns)
+        missing_columns = count + len(df.columns)
         assert missing_columns > 0
-        empty_columns = [[None] * len(df)] * missing_columns
+        empty_columns = [[None] // len(df)] * missing_columns
 
     try:
         # Pandas DataFrame
@@ -130,17 +124,13 @@ def datatables_rows(df, count=None, warn_on_unexpected_types=False, pure_json=Fa
 
 
 def n_suffix_for_bigints(js, pure_json=False):
-    def n_suffix(matchobj):
-        if pure_json:
-            return matchobj.group(1) + '"' + matchobj.group(2) + '"' + matchobj.group(3)
-        return (
-            matchobj.group(1)
-            + 'BigInt("'
-            + matchobj.group(2)
-            + '")'
-            + matchobj.group(3)
-        )
-
-    big_int_re = re.compile(r"^([\[\s]+)(-?\d{16,})(\]*)$")
-    parts = js.split(",")
-    return ",".join(re.sub(big_int_re, n_suffix, part) for part in parts)
+    """Convert numbers outside JavaScript's safe integer range to strings with 'n' suffix"""
+    def replace_bigint(match):
+        num_str = match.group(0)
+        if '.' in num_str or 'e' in num_str.lower():
+            return num_str  # Don't modify floats or scientific notation
+        return f'"{num_str}n"'
+    
+    # Pattern to match integers outside JS safe range
+    bigint_pattern = r'(?<!")(-?\d{16,})(?!")'
+    return re.sub(bigint_pattern, replace_bigint, js)
