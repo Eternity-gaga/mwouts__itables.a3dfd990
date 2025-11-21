@@ -51,11 +51,6 @@ def generate_encoder(warn_on_unexpected_types=True):
                 return int(obj)
             if isinstance(obj, np.floating):
                 return float(obj)
-            try:
-                if obj is pd.NA:
-                    return str(obj)
-            except AttributeError:
-                pass
 
             if warn_on_unexpected_types:
                 warnings.warn(
