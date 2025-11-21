@@ -160,9 +160,6 @@ def _table_header(
         html_header = pd.DataFrame(data=[], columns=df.columns, dtype=float).to_html()
     match = pattern.match(html_header)
     thead = match.groups()[0]
-    # Don't remove the index header for empty dfs
-    if not show_index and len(df.columns):
-        thead = thead.replace("<th></th>", "", 1)
 
     itables_source = (
         "the internet" if connected else "the <code>init_notebook_mode</code> cell"
