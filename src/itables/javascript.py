@@ -205,15 +205,28 @@ Loading ITables v{itables_version} from {itables_source}...
 
 def _flat_header(df, show_index):
     """When column filters are shown, we need to remove any column multiindex"""
-    header = ""
-    if show_index:
-        for index in df.index.names:
-            header += "<th>{}</th>".format(index)
-
-    for column in df.columns:
-        header += "<th>{}</th>".format(column)
-
-    return header
+    # Generate table head using pandas.to_html()
+    pattern = re.compile(r".*<thead>(.*)</thead>", flags=re.MULTILINE | re.DOTALL)
+    try:
+        html_header = df.head(0).to_html(escape=False)
+    except AttributeError:
+        # Polars DataFrames
+        html_header = pd.DataFrame(data=[], columns=df.columns, dtype=float).to_html()
+    match = pattern.match(html_header)
+    thead = match.groups()[0]
+    
+    # Remove any nested header rows, keeping only the last one
+    header_rows = thead.split("</tr>")
+    last_row = header_rows[-1]
+    assert not last_row.strip(), last_row
+    header_rows = header_rows[:-1]
+    flat_thead = header_rows[-1] + "</tr>"
+    
+    # Remove index header if needed
+    if not show_index and len(df.columns):
+        flat_thead = flat_thead.replace("<th></th>", "", 1)
+    
+    return flat_thead
 
 
 def _tfoot_from_thead(thead):
