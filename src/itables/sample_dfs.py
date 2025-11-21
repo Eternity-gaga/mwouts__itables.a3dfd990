@@ -81,23 +81,21 @@ def get_indicators():
 
 
 def get_df_complex_index():
-    df = get_countries()
-    df = df.reset_index().set_index(["region", "country"])
-    df.columns = pd.MultiIndex.from_arrays(
-        [
-            [
-                (
-                    "code"
-                    if col == "code"
-                    else "localisation" if col in ["longitude", "latitude"] else "data"
-                )
-                for col in df.columns
-            ],
-            df.columns,
-        ],
-        names=["category", "detail"],
-    )
-    return df
+    """Return a DataFrame with a complex index structure combining different types"""
+    index = pd.MultiIndex.from_tuples([
+        ('A', 1, pd.Timestamp('2020-01-01')),
+        ('A', 2, pd.NaT),
+        ('B', 1, pd.Timestamp('2020-01-02')),
+        ('B', 2, pd.Timestamp('2020-01-03')),
+    ], names=['category', 'id', 'date'])
+    
+    data = {
+        'value': [10.5, 20.3, 30.1, 40.7],
+        'text': ['first', 'second', 'third', 'fourth'],
+        'flag': [True, False, True, False]
+    }
+    
+    return pd.DataFrame(data, index=index)
 
 
 def get_dict_of_test_dfs(N=100, M=100, polars=False):
