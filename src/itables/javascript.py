@@ -894,8 +894,6 @@ def _column_count_in_header(table_header):
 def _min_rows(kwargs):
     if "lengthMenu" not in kwargs:
         return 10
-
-    lengthMenu = kwargs["lengthMenu"]
     min_rows = lengthMenu[0]
 
     if isinstance(min_rows, (int, float)):
