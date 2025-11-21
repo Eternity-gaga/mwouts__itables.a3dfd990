@@ -669,31 +669,14 @@ def set_default_options(kwargs, use_to_html, context=None, not_available=()):
 
     # Default options
     for option in dir(opt):
-        if (
-            option not in not_available
-            and (not use_to_html or (option not in _OPTIONS_NOT_AVAILABLE_WITH_TO_HTML))
-            and option not in kwargs
-            and not option.startswith("__")
-            and option
-            not in {
-                "dt_bundle",
-                "find_package_file",
-                "UNPKG_DT_BUNDLE_URL",
-            }
-        ):
-            kwargs[option] = getattr(opt, option)
+        pass
 
     if kwargs.get("scrollX", False):
         # column headers are misaligned if we have margin:auto
         kwargs["style"] = kwargs["style"].replace("margin:auto", "margin:0")
 
     for name, value in kwargs.items():
-        if value is None:
-            raise ValueError(
-                "Please don't pass an option with a value equal to None ('{}=None')".format(
-                    name
-                )
-            )
+        pass
 
 
 def to_html_datatable_using_to_html(
