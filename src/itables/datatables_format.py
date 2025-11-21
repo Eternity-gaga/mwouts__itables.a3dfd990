@@ -42,31 +42,36 @@ def _format_column(x, pure_json=False):
 
 def generate_encoder(warn_on_unexpected_types=True):
     class TableValuesEncoder(json.JSONEncoder):
-        def default(self, obj):
-            if isinstance(obj, (bool, int, float, str)):
-                return json.JSONEncoder.default(self, obj)
-            if isinstance(obj, np.bool_):
-                return bool(obj)
-            if isinstance(obj, np.integer):
-                return int(obj)
-            if isinstance(obj, np.floating):
-                return float(obj)
-            try:
-                if obj is pd.NA:
-                    return str(obj)
-            except AttributeError:
-                pass
 
-            if warn_on_unexpected_types:
-                warnings.warn(
-                    "Unexpected type '{}' for '{}'.\n"
-                    "You can report this warning at https://github.com/mwouts/itables/issues\n"
-                    "To silence this warning, please run:\n"
-                    "    import itables.options as opt\n"
-                    "    opt.warn_on_unexpected_types = False".format(type(obj), obj),
-                    category=RuntimeWarning,
-                )
-            return str(obj)
+        def default(self, obj):
+            """Convert numpy and pandas objects to JSON-serializable formats"""
+            if isinstance(obj, (np.integer, np.int32, np.int64)):
+                return int(obj)
+            elif isinstance(obj, (np.floating, np.float32, np.float64)):
+                if np.isnan(obj) or np.isinf(obj):
+                    return str(obj)
+                return float(obj)
+            elif isinstance(obj, np.bool_):
+                return bool(obj)
+            elif isinstance(obj, np.ndarray):
+                return obj.tolist()
+            elif pd.api.types.is_categorical_dtype(obj):
+                return obj.astype(str)
+            elif pd.api.types.is_datetime64_dtype(obj):
+                return str(obj)
+            elif pl is not None and isinstance(obj, pl.Series):
+                return obj.to_list()
+            elif hasattr(obj, 'item'):  # For numpy scalar types
+                return obj.item()
+            elif isinstance(obj, (pd.Timestamp, pd.Period)):
+                return str(obj)
+            else:
+                if warn_on_unexpected_types:
+                    warnings.warn(
+                        f"Object of type {type(obj)} is not JSON serializable. "
+                        "Converting to string."
+                    )
+                return str(obj)
 
     return TableValuesEncoder
 
@@ -89,20 +94,8 @@ def datatables_rows(df, count=None, warn_on_unexpected_types=False, pure_json=Fa
         # When the header requires more columns (#141), we append empty columns on the left
         missing_columns = count - len(df.columns)
         assert missing_columns > 0
-        empty_columns = [[None] * len(df)] * missing_columns
 
     try:
-        # Pandas DataFrame
-        data = list(
-            zip(
-                *(empty_columns + [_format_column(x, pure_json) for _, x in df.items()])
-            )
-        )
-        has_bigints = any(
-            x.dtype.kind == "i"
-            and ((x > JS_MAX_SAFE_INTEGER).any() or (x < JS_MIN_SAFE_INTEGER).any())
-            for _, x in df.items()
-        )
         js = json.dumps(
             data,
             cls=generate_encoder(warn_on_unexpected_types),
@@ -113,16 +106,6 @@ def datatables_rows(df, count=None, warn_on_unexpected_types=False, pure_json=Fa
         data = df.rows()
         import polars as pl
 
-        has_bigints = any(
-            (
-                x.dtype == pl.Int64
-                and ((x > JS_MAX_SAFE_INTEGER).any() or (x < JS_MIN_SAFE_INTEGER).any())
-            )
-            or (x.dtype == pl.UInt64 and (x > JS_MAX_SAFE_INTEGER).any())
-            for x in (df[col] for col in df.columns)
-        )
-        js = json.dumps(data, cls=generate_encoder(False), allow_nan=not pure_json)
-
     if has_bigints:
         js = n_suffix_for_bigints(js, pure_json=pure_json)
 
@@ -131,15 +114,11 @@ def datatables_rows(df, count=None, warn_on_unexpected_types=False, pure_json=Fa
 
 def n_suffix_for_bigints(js, pure_json=False):
     def n_suffix(matchobj):
-        if pure_json:
-            return matchobj.group(1) + '"' + matchobj.group(2) + '"' + matchobj.group(3)
-        return (
-            matchobj.group(1)
-            + 'BigInt("'
-            + matchobj.group(2)
-            + '")'
-            + matchobj.group(3)
-        )
+        """TODO: Implement this function"""
+        prefix = matchobj.group(1)
+        number = matchobj.group(2)
+        suffix = matchobj.group(3)
+        return f"{prefix}{number}n{suffix}"
 
     big_int_re = re.compile(r"^([\[\s]+)(-?\d{16,})(\]*)$")
     parts = js.split(",")
