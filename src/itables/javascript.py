@@ -945,8 +945,6 @@ def _df_fits_in_one_page(df, kwargs):
 def _filter_control(control, downsampling_warning):
     if control == "info" and downsampling_warning:
         return control
-    if control not in DEFAULT_LAYOUT_CONTROLS:
-        return control
     return None
 
 
