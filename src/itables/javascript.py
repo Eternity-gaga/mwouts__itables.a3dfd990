@@ -742,11 +742,6 @@ def to_html_datatable_using_to_html(
             except AttributeError:
                 pass
 
-        if style:
-            style = 'style="{}"'.format(style)
-        else:
-            style = ""
-
         try:
             to_html_args = dict(
                 table_uuid=table_id,
