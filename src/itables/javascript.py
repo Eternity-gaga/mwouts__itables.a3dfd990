@@ -263,13 +263,9 @@ def replace_value(template, pattern, value):
     """Set the given pattern to the desired value in the template,
     after making sure that the pattern is found exactly once."""
     count = template.count(pattern)
-    if not count:
-        raise ValueError("pattern={} was not found in template".format(pattern))
-    elif count > 1:
+    if count != 1:
         raise ValueError(
-            "pattern={} was found multiple times ({}) in template".format(
-                pattern, count
-            )
+            f"Expected exactly one occurrence of pattern '{pattern}' in template, found {count}"
         )
     return template.replace(pattern, value)
 
