@@ -913,16 +913,8 @@ def _adjust_layout(df, kwargs, *, downsampling_warning, warn_on_dom):
                 "The 'dom' argument has been deprecated in DataTables==2.0.",
                 DeprecationWarning,
             )
-        if not has_default_layout:
-            raise ValueError("You cannot pass both 'dom' and 'layout'")
         del kwargs["layout"]
         has_default_layout = False
-
-    if has_default_layout and _df_fits_in_one_page(df, kwargs):
-        kwargs["layout"] = {
-            key: _filter_control(control, downsampling_warning)
-            for key, control in kwargs["layout"].items()
-        }
 
     if (
         "buttons" in kwargs
