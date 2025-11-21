@@ -696,92 +696,59 @@ def set_default_options(kwargs, use_to_html, context=None, not_available=()):
             )
 
 
-def to_html_datatable_using_to_html(
-    df=None, caption=None, table_id=None, connected=True, **kwargs
-):
+def to_html_datatable_using_to_html(df=None, caption=None, table_id=None,
+    connected=True, **kwargs):
     """Return the HTML representation of the given dataframe as an interactive datatable,
     using df.to_html() rather than the underlying dataframe data."""
     table_id = check_table_id(table_id, kwargs)
-
     set_default_options(kwargs, use_to_html=True)
-
+    
     # These options are used here, not in DataTable
     classes = kwargs.pop("classes")
     style = kwargs.pop("style")
-
-    showIndex = kwargs.pop("showIndex")
-
-    if isinstance(df, (np.ndarray, np.generic)):
-        df = pd.DataFrame(df)
-
-    if isinstance(df, (pd.Series, pl.Series)):
-        df = df.to_frame()
-
-    if showIndex == "auto":
-        try:
-            showIndex = df.index.name is not None or not isinstance(
-                df.index, pd.RangeIndex
-            )
-        except AttributeError:
-            # Polars DataFrame
-            showIndex = False
-
-    _adjust_layout(
-        df, kwargs, downsampling_warning="", warn_on_dom=kwargs.pop("warn_on_dom")
-    )
-
-    table_id = (
-        table_id
-        # default UUID in Pandas styler objects has uuid_len=5
-        or str(uuid.uuid4())[:5]
-    )
-    if pd_style is not None and isinstance(df, pd_style.Styler):
-        if not showIndex:
-            try:
-                df = df.hide()
-            except AttributeError:
-                pass
-
-        if style:
-            style = 'style="{}"'.format(style)
-        else:
-            style = ""
-
-        try:
-            to_html_args = dict(
-                table_uuid=table_id,
-                table_attributes="""class="{classes}"{style}""".format(
-                    classes=classes, style=style
-                ),
-                caption=caption,
-                sparse_index=False,
-            )
-            html_table = df.to_html(**to_html_args)
-        except TypeError:
-            if caption is not None:
-                warnings.warn(
-                    "caption is not supported by Styler.to_html in your version of Pandas"
-                )
-            del to_html_args["caption"]
-            del to_html_args["sparse_index"]
-            html_table = df.to_html(**to_html_args)
-        table_id = "T_" + table_id
+    tags = kwargs.pop("tags")
+    
+    if caption is not None:
+        tags = '{}<caption style="white-space: nowrap; overflow: hidden">{}</caption>'.format(
+            tags, caption
+        )
+    
+    if isinstance(classes, list):
+        classes = " ".join(classes)
+    
+    table_id = table_id or "itables_" + str(uuid.uuid4()).replace("-", "_")
+    
+    if style:
+        style = 'style="{}"'.format(style)
     else:
-        if caption is not None:
-            raise NotImplementedError(
-                "caption is not supported when using df.to_html. "
-                "Use either Pandas Style, or set use_to_html=False."
+        style = ""
+    
+    html_table = df.to_html(
+        classes=classes,
+        table_id=table_id,
+        escape=False,
+        **{k: v for k, v in kwargs.items() if k in {"index", "header", "justify"}}
+    )
+    
+    # Add tags and style if provided
+    if tags or style:
+        html_table = html_table.replace(
+            '<table ', 
+            '<table {} {} '.format(style, 'data-quarto-disable-processing="true"')
+        )
+        if tags:
+            html_table = html_table.replace(
+                '<table ', 
+                '<table {}>{}'.format(style, tags)
             )
-        # NB: style is not available neither
-        html_table = df.to_html(table_id=table_id, classes=classes)
-
+    
     return html_table_from_template(
         html_table,
         table_id=table_id,
-        data=None,
+        data=None,  # No data since we pass the html table
         kwargs=kwargs,
         connected=connected,
-        column_filters=None,
+        column_filters=False,
     )
 
 
