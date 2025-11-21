@@ -718,13 +718,7 @@ def to_html_datatable_using_to_html(
         df = df.to_frame()
 
     if showIndex == "auto":
-        try:
-            showIndex = df.index.name is not None or not isinstance(
-                df.index, pd.RangeIndex
-            )
-        except AttributeError:
-            # Polars DataFrame
-            showIndex = False
+        pass
 
     _adjust_layout(
         df, kwargs, downsampling_warning="", warn_on_dom=kwargs.pop("warn_on_dom")
