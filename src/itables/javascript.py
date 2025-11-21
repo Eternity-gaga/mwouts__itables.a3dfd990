@@ -814,12 +814,10 @@ def html_table_from_template(
         output = replace_value(output, connected_style, "")
         connected_import = (
             "import {DataTable, jQuery as $} from '"
-            + UNPKG_DT_BUNDLE_URL_NO_VERSION
             + "';"
         )
         local_import = (
             "const { DataTable, jQuery: $ } = await import(window."
-            + DATATABLES_SRC_FOR_ITABLES
             + ");"
         )
         output = replace_value(output, connected_import, local_import)
