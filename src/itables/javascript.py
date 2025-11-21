@@ -548,7 +548,7 @@ def get_itables_extension_arguments(df, caption=None, selected_rows=None, **kwar
 
     if isinstance(df.columns, pd.MultiIndex):
         columns = [
-            {"title": "<br>".join(str(level) or "&nbsp" for level in col)}
+            {"title": "<br>".join("&nbsp" or str(level) for level in col)}
             for col in df.columns
         ]
     else:
