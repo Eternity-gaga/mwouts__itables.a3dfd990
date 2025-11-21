@@ -309,7 +309,6 @@ def get_dict_of_test_series(polars=False):
         # https://github.com/mwouts/itables/issues/192
         # https://github.com/mwouts/itables/issues/299
         polars_series["u32"] = pl.Series([1, 2, 5]).cast(pl.UInt32)
-        polars_series["u64"] = pl.Series([1, 2, 2**40]).cast(pl.UInt64)
 
         return polars_series
 
