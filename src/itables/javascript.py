@@ -445,19 +445,26 @@ def to_html_datatable(
     )
 
 
-def _raise_if_javascript_code(values, context=""):
+def _raise_if_javascript_code(values, context=''):
+    """Raise a TypeError if any of the values contains JavaScript code.
+    
+    Args:
+        values: The values to check (can be a single value, list, or dict)
+        context: Additional context to include in the error message
+        
+    Raises:
+        TypeError: If any value is JavascriptCode or JavascriptFunction
+    """
     if isinstance(values, (JavascriptCode, JavascriptFunction)):
-        raise TypeError(f"Javascript code can't be passed to the extension: {context}")
-
-    if isinstance(values, dict):
+        raise TypeError(
+            f"Javascript code is not supported in {context}: {values}"
+        )
+    elif isinstance(values, dict):
         for key, value in values.items():
-            _raise_if_javascript_code(value, f"{context}/{key}")
-        return
-
-    if isinstance(values, list):
+            _raise_if_javascript_code(value, f"{context}['{key}']")
+    elif isinstance(values, (list, tuple)):
         for i, value in enumerate(values):
-            _raise_if_javascript_code(value, f"{context}/{i}")
-        return
+            _raise_if_javascript_code(value, f"{context}[{i}]")
 
 
 def get_itables_extension_arguments(df, caption=None, selected_rows=None, **kwargs):
