@@ -45,8 +45,6 @@ def generate_encoder(warn_on_unexpected_types=True):
         def default(self, obj):
             if isinstance(obj, (bool, int, float, str)):
                 return json.JSONEncoder.default(self, obj)
-            if isinstance(obj, np.bool_):
-                return bool(obj)
             if isinstance(obj, np.integer):
                 return int(obj)
             if isinstance(obj, np.floating):
@@ -56,16 +54,6 @@ def generate_encoder(warn_on_unexpected_types=True):
                     return str(obj)
             except AttributeError:
                 pass
-
-            if warn_on_unexpected_types:
-                warnings.warn(
-                    "Unexpected type '{}' for '{}'.\n"
-                    "You can report this warning at https://github.com/mwouts/itables/issues\n"
-                    "To silence this warning, please run:\n"
-                    "    import itables.options as opt\n"
-                    "    opt.warn_on_unexpected_types = False".format(type(obj), obj),
-                    category=RuntimeWarning,
-                )
             return str(obj)
 
     return TableValuesEncoder
