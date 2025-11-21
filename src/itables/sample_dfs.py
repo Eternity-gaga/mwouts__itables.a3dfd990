@@ -325,43 +325,56 @@ def generate_date_series():
 
 
 def generate_random_series(rows, type):
-    if type == "bool":
-        return pd.Series(np.random.binomial(n=1, p=0.5, size=rows), dtype=bool)
-    if type == "boolean":
-        x = generate_random_series(rows, "bool").astype(type)
-        x.loc[np.random.binomial(n=1, p=0.1, size=rows) == 0] = pd.NA
-        return x
-    if type == "int":
-        return pd.Series(np.random.geometric(p=0.1, size=rows), dtype=int)
-    if type == "Int64":
-        x = generate_random_series(rows, "int").astype(type)
-        if PANDAS_VERSION_MAJOR >= 1:
-            x.loc[np.random.binomial(n=1, p=0.1, size=rows) == 0] = pd.NA
-        return x
-    if type == "float":
-        x = pd.Series(np.random.normal(size=rows), dtype=float)
-        x.loc[np.random.binomial(n=1, p=0.05, size=rows) == 0] = float("nan")
-        x.loc[np.random.binomial(n=1, p=0.05, size=rows) == 0] = float("inf")
-        x.loc[np.random.binomial(n=1, p=0.05, size=rows) == 0] = float("-inf")
-        return x
-    if type == "str":
-        return get_countries()["region"].sample(n=rows, replace=True)
-    if type == "categories":
-        x = generate_random_series(rows, "str")
-        return pd.Series(x, dtype="category")
-    if type == "date":
-        x = generate_date_series().sample(rows, replace=True)
-        x.loc[np.random.binomial(n=1, p=0.1, size=rows) == 0] = pd.NaT
-        return x
-    if type == "datetime":
-        x = generate_random_series(rows, "date") + np.random.uniform(
-            0, 1, rows
-        ) * pd.Timedelta(1, unit="D")
-        return x
-    if type == "timedelta":
-        x = generate_random_series(rows, "datetime").sample(frac=1)
-        return x.diff()
-    raise NotImplementedError(type)
+    """Generate a pandas Series with random values of the specified type"""
+    rows = int(rows)
+    rng = np.random.default_rng()
+    
+    if type in ("bool", "boolean"):
+        data = rng.choice([True, False], size=rows)
+        return pd.Series(data, dtype=type)
+    
+    elif type in ("int", "Int64"):
+        data = rng.integers(-1000, 1000, size=rows)
+        if type == "Int64":
+            # Add some null values
+            mask = rng.random(size=rows) < 0.1
+            data = data.astype(object)
+            data[mask] = None
+        return pd.Series(data, dtype=type)
+    
+    elif type == "float":
+        data = rng.uniform(-1000, 1000, size=rows)
+        # Add some special float values
+        if rows > 10:
+            data[0] = np.nan
+            data[1] = np.inf
+            data[2] = -np.inf
+        return pd.Series(data)
+    
+    elif type == "str":
+        chars = np.array(list(string.ascii_letters + string.digits + " "))
+        data = [''.join(rng.choice(chars, size=rng.integers(5, 20))) for _ in range(rows)]
+        return pd.Series(data)
+    
+    elif type == "categories":
+        categories = ["A", "B", "C", "D", "E"]
+        data = rng.choice(categories, size=rows)
+        return pd.Series(data, dtype="category")
+    
+    elif type in ("date", "datetime"):
+        dates = pd.date_range("2000-01-01", periods=rows*2, freq="D")
+        data = rng.choice(dates, size=rows)
+        if type == "date":
+            data = data.date
+        return pd.Series(data)
+    
+    elif type == "timedelta":
+        deltas = pd.timedelta_range("1 days", periods=rows*2, freq="H")
+        data = rng.choice(deltas, size=rows)
+        return pd.Series(data)
+    
+    else:
+        raise ValueError(f"Unknown type: {type}")
 
 
 def generate_random_df(rows, columns, column_types=COLUMN_TYPES):
