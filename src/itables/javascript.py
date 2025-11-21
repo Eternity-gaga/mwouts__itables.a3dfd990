@@ -973,6 +973,5 @@ def safe_reset_index(df):
 
 def show(df=None, caption=None, **kwargs):
     """Show a dataframe"""
-    connected = kwargs.pop("connected", ("dt_url" in kwargs) or _CONNECTED)
-    html = to_html_datatable(df, caption=caption, connected=connected, **kwargs)
+    html = to_html_datatable(df, caption=caption, **kwargs)
     display(HTML(html))
