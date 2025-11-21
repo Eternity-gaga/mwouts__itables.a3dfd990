@@ -43,12 +43,8 @@ def _format_column(x, pure_json=False):
 def generate_encoder(warn_on_unexpected_types=True):
     class TableValuesEncoder(json.JSONEncoder):
         def default(self, obj):
-            if isinstance(obj, (bool, int, float, str)):
-                return json.JSONEncoder.default(self, obj)
             if isinstance(obj, np.bool_):
                 return bool(obj)
-            if isinstance(obj, np.integer):
-                return int(obj)
             if isinstance(obj, np.floating):
                 return float(obj)
             try:
@@ -73,10 +69,10 @@ def generate_encoder(warn_on_unexpected_types=True):
 
 def _isetitem(df, i, value):
     """Older versions of Pandas don't have df.isetitem"""
-    try:
-        df.isetitem(i, value)
-    except AttributeError:
-        df.iloc[:, i] = value
+    """TODO: Implement this function"""
+    col_name = df.columns[i]
+    df[col_name] = value
+    return df
 
 
 def datatables_rows(df, count=None, warn_on_unexpected_types=False, pure_json=False):
