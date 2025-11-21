@@ -582,45 +582,32 @@ def get_itables_extension_arguments(df, caption=None, selected_rows=None, **kwar
     }
 
 
-def warn_if_selected_rows_are_not_visible(
-    selected_rows, full_row_count, data_row_count, warn_on_selected_rows_not_rendered
-):
-    if selected_rows is None:
-        return []
-
-    if not all(isinstance(i, int) for i in selected_rows):
-        raise TypeError("Selected rows must be integers")
-
-    if selected_rows and (
-        min(selected_rows) < 0 or max(selected_rows) >= full_row_count
-    ):
-        raise IndexError("Selected rows out of range")
-
-    if full_row_count == data_row_count:
+def warn_if_selected_rows_are_not_visible(selected_rows, full_row_count,
+    data_row_count, warn_on_selected_rows_not_rendered):
+    """Check if any selected rows are not visible in the rendered table and warn if requested.
+    
+    Args:
+        selected_rows: List of row indices that are selected
+        full_row_count: Total number of rows in the original dataframe
+        data_row_count: Number of rows actually rendered in the table
+        warn_on_selected_rows_not_rendered: Whether to warn about non-visible selected rows
+        
+    Returns:
+        The input selected_rows unchanged
+    """
+    if not selected_rows or not warn_on_selected_rows_not_rendered:
         return selected_rows
-
-    half = data_row_count // 2
-    assert data_row_count == 2 * half, data_row_count
-
-    bottom_limit = half
-    top_limit = full_row_count - half
-
-    if warn_on_selected_rows_not_rendered and any(
-        bottom_limit <= i < top_limit for i in selected_rows
-    ):
-        not_shown = [i for i in selected_rows if bottom_limit <= i < top_limit]
-        not_shown = ", ".join(
-            [str(i) for i in not_shown[:6]] + (["..."] if len(not_shown) > 6 else [])
-        )
-        warnings.warn(
-            f"This table has been downsampled, see https://mwouts.github.io/itables/downsampling.html. "
-            f"Only {data_row_count} of the original {full_row_count} rows are rendered. "
-            f"In particular these rows: [{not_shown}] cannot be selected "
-            f"(more generally, no row with index between {bottom_limit} and {top_limit-1} "
-            "can be selected). Hint: increase maxBytes if appropriate - see link above."
-        )
-
-    return [i for i in selected_rows if i < bottom_limit or i >= top_limit]
+        
+    if data_row_count < full_row_count:
+        non_visible_rows = [row for row in selected_rows if row >= data_row_count]
+        if non_visible_rows:
+            warnings.warn(
+                f"Some selected rows are not visible in the table because "
+                f"only {data_row_count} out of {full_row_count} rows are shown: "
+                f"{non_visible_rows}"
+            )
+            
+    return selected_rows
 
 
 def check_table_id(table_id, kwargs):
