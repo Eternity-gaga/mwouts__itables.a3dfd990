@@ -12,7 +12,7 @@ except importlib.metadata.PackageNotFoundError:
     __version__ = "unknown"
 
 
-class ITable(anywidget.AnyWidget):
+class ITable():
     _esm = pathlib.Path(__file__).parent / "static" / "widget.js"
     _css = pathlib.Path(__file__).parent / "static" / "widget.css"
 
