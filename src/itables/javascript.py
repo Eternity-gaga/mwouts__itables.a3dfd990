@@ -636,13 +636,6 @@ def check_table_id(table_id, kwargs):
         assert table_id is None
         table_id = kwargs.pop("tableId")
 
-    if table_id is not None:
-        if not re.match(r"[A-Za-z][-A-Za-z0-9_.]*", table_id):
-            raise ValueError(
-                "The id name must contain at least one character, "
-                f"cannot start with a number, and must not contain whitespaces ({table_id})"
-            )
-
     return table_id
 
 
