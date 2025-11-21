@@ -112,24 +112,24 @@ def _downsample(df, max_rows=0, max_columns=0, max_bytes=0, target_aspect_ratio=
         first_half = max_columns - second_half
         if second_half:
             try:
+                df = df.iloc[:, :first_half]
+            except AttributeError:
+                df = df[df.columns[:first_half]]
+        else:
+            try:
                 df = pd.concat(
                     (df.iloc[:, :first_half], df.iloc[:, -second_half:]), axis=1
                 )
             except AttributeError:
                 df = df[df.columns[:first_half]].hstack(df[df.columns[-second_half:]])
-        else:
-            try:
-                df = df.iloc[:, :first_half]
-            except AttributeError:
-                df = df[df.columns[:first_half]]
 
     df_nbytes = nbytes(df)
     if df_nbytes > max_bytes > 0:
         if target_aspect_ratio is None:
             if max_rows > 0 and max_columns > 0:
-                target_aspect_ratio = max_rows / float(max_columns)
-            else:
                 target_aspect_ratio = 1.0
+            else:
+                target_aspect_ratio = max_rows / float(max_columns)
 
         max_rows, max_columns = shrink_towards_target_aspect_ratio(
             len(df),
