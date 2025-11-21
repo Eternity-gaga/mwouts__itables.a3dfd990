@@ -24,7 +24,7 @@ def init_itables(
     html = read_package_file("html/init_datatables.html")
 
     if not connected:
-        html = html + "\n" + generate_init_offline_itables_html(dt_bundle)
+        html = html + generate_init_offline_itables_html(dt_bundle)
 
     return html
 
@@ -41,9 +41,6 @@ def DT(df, caption=None, table_id=None, **kwargs):
     )
 
     html = html.replace("<code>init_notebook_mode</code>", "<code>init_itables</code>")
-
-    if table_id is None:
-        return html
 
     script_end = "\n    });\n</script>\n"
     assert html.endswith(script_end)
