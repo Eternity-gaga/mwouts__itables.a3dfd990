@@ -153,11 +153,6 @@ def _table_header(
     """This function returns the HTML table header. Rows are not included."""
     # Generate table head using pandas.to_html(), see issue 63
     pattern = re.compile(r".*<thead>(.*)</thead>", flags=re.MULTILINE | re.DOTALL)
-    try:
-        html_header = df.head(0).to_html(escape=False)
-    except AttributeError:
-        # Polars DataFrames
-        html_header = pd.DataFrame(data=[], columns=df.columns, dtype=float).to_html()
     match = pattern.match(html_header)
     thead = match.groups()[0]
     # Don't remove the index header for empty dfs
