@@ -9,5 +9,12 @@ _streamlit_component_func = components.declare_component(
 
 
 def interactive_table(df, caption=None, **kwargs):
-    dt_args, other_args = get_itables_extension_arguments(df, caption, **kwargs)
-    return _streamlit_component_func(dt_args=dt_args, other_args=other_args)
+    """Display an interactive table in a Streamlit app using the iTables library.
+    
+    Args:
+        df: A pandas DataFrame to display as an interactive table
+        caption: Optional caption for the table
+        **kwargs: Additional arguments passed to the iTables component
+    """
+    itables_args = get_itables_extension_arguments(df, caption=caption, **kwargs)
+    return _streamlit_component_func(**itables_args)
