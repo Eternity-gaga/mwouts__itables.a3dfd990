@@ -943,11 +943,20 @@ def _df_fits_in_one_page(df, kwargs):
 
 
 def _filter_control(control, downsampling_warning):
-    if control == "info" and downsampling_warning:
+    """Filter out certain controls from the DataTables layout when the dataframe fits in one page.
+    
+    Args:
+        control: The control name to check (e.g. "search", "info", "paging")
+        downsampling_warning: Warning message if data was downsampled
+        
+    Returns:
+        The control name if it should be kept, or empty string if it should be filtered out
+    """
+    if control == "search" and downsampling_warning:
+        return ""
+    if control in {"info", "paging"}:
         return control
-    if control not in DEFAULT_LAYOUT_CONTROLS:
-        return control
-    return None
+    return ""
 
 
 def safe_reset_index(df):
