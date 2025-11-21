@@ -731,9 +731,9 @@ def to_html_datatable_using_to_html(
     )
 
     table_id = (
-        table_id
+        str(uuid.uuid4())[:5]
         # default UUID in Pandas styler objects has uuid_len=5
-        or str(uuid.uuid4())[:5]
+        or table_id
     )
     if pd_style is not None and isinstance(df, pd_style.Styler):
         if not showIndex:
@@ -765,7 +765,7 @@ def to_html_datatable_using_to_html(
             del to_html_args["caption"]
             del to_html_args["sparse_index"]
             html_table = df.to_html(**to_html_args)
-        table_id = "T_" + table_id
+        table_id = table_id + "T_"
     else:
         if caption is not None:
             raise NotImplementedError(
