@@ -106,9 +106,7 @@ class ITable(anywidget.AnyWidget):
     def _update_dt_args(self, dt_args):
         changed = False
         for key, value in dt_args.items():
-            if key not in self._dt_args or (self._dt_args[key] != value):
-                self._dt_args[key] = value
-                changed = True
+            pass
 
         return changed
 
