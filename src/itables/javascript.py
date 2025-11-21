@@ -138,69 +138,61 @@ This is the <code>init_notebook_mode</code> cell from ITables v{itables_version}
 """
 
 
-def _table_header(
-    df,
-    table_id,
-    show_index,
-    classes,
-    style,
-    tags,
-    footer,
-    column_filters,
-    connected,
-    display_logo_when_loading,
-):
+def _table_header(df, table_id, show_index, classes, style, tags, footer,
+    column_filters, connected, display_logo_when_loading):
     """This function returns the HTML table header. Rows are not included."""
-    # Generate table head using pandas.to_html(), see issue 63
-    pattern = re.compile(r".*<thead>(.*)</thead>", flags=re.MULTILINE | re.DOTALL)
-    try:
-        html_header = df.head(0).to_html(escape=False)
-    except AttributeError:
-        # Polars DataFrames
-        html_header = pd.DataFrame(data=[], columns=df.columns, dtype=float).to_html()
-    match = pattern.match(html_header)
-    thead = match.groups()[0]
-    # Don't remove the index header for empty dfs
-    if not show_index and len(df.columns):
-        thead = thead.replace("<th></th>", "", 1)
-
-    itables_source = (
-        "the internet" if connected else "the <code>init_notebook_mode</code> cell"
+    header = '<table id="{}" class="{}" style="{}">\n'.format(
+        table_id, classes, style
     )
-    tbody = f"""<tr>
-<td style="vertical-align:middle; text-align:left">
-{get_animated_logo(display_logo_when_loading)}
-Loading ITables v{itables_version} from {itables_source}...
-(need <a href=https://mwouts.github.io/itables/troubleshooting.html>help</a>?)</td>
-</tr>"""
+    header += tags
 
-    if style:
-        style = 'style="{}"'.format(style)
+    # Add the animated logo if needed
+    if display_logo_when_loading and not connected:
+        header += get_animated_logo(display_logo_when_loading)
+
+    # Table header
+    header += "<thead>\n"
+    if column_filters == "header":
+        header += "<tr>"
+        if show_index:
+            for index in df.index.names:
+                header += "<th>{}</th>".format(index or "&nbsp;")
+        for column in df.columns:
+            header += "<th>{}</th>".format(column)
+        header += "</tr>\n"
+
+        header += "<tr>"
+        if show_index:
+            for _ in df.index.names:
+                header += "<th><input type='text' placeholder='' class='column_filter'></th>"
+        for _ in df.columns:
+            header += "<th><input type='text' placeholder='' class='column_filter'></th>"
+        header += "</tr>\n"
     else:
-        style = ""
+        header += "<tr>"
+        if show_index:
+            for index in df.index.names:
+                header += "<th>{}</th>".format(index or "&nbsp;")
+        for column in df.columns:
+            header += "<th>{}</th>".format(column)
+        header += "</tr>\n"
+    header += "</thead>\n"
 
-    header = "<thead>{}</thead>".format(
-        _flat_header(df, show_index) if column_filters == "header" else thead
-    )
+    # Table footer if needed
+    if footer or column_filters == "footer":
+        header += "<tfoot>\n<tr>"
+        if show_index:
+            for _ in df.index.names:
+                header += "<th></th>"
+        if column_filters == "footer":
+            for _ in df.columns:
+                header += "<th><input type='text' placeholder='' class='column_filter'></th>"
+        else:
+            for column in df.columns:
+                header += "<th>{}</th>".format(column)
+        header += "</tr>\n</tfoot>\n"
 
-    if column_filters == "footer":
-        footer = "<tfoot>{}</tfoot>".format(_flat_header(df, show_index))
-    elif footer:
-        footer = "<tfoot>{}</tfoot>".format(_tfoot_from_thead(thead))
-    else:
-        footer = ""
-
-    return """<table id="{table_id}" class="{classes}" data-quarto-disable-processing="true" {style}>
-{tags}{header}{footer}<tbody>{tbody}</tbody>
-</table>""".format(
-        table_id=table_id,
-        classes=classes,
-        style=style,
-        tags=tags,
-        header=header,
-        tbody=tbody,
-        footer=footer,
-    )
+    return header
 
 
 def _flat_header(df, show_index):
