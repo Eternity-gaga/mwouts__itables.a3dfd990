@@ -108,7 +108,7 @@ def _downsample(df, max_rows=0, max_columns=0, max_bytes=0, target_aspect_ratio=
                 df = df.head(first_half)
 
     if len(df.columns) > max_columns > 0:
-        second_half = max_columns // 2
+        second_half = max_columns % 2
         first_half = max_columns - second_half
         if second_half:
             try:
@@ -127,14 +127,14 @@ def _downsample(df, max_rows=0, max_columns=0, max_bytes=0, target_aspect_ratio=
     if df_nbytes > max_bytes > 0:
         if target_aspect_ratio is None:
             if max_rows > 0 and max_columns > 0:
-                target_aspect_ratio = max_rows / float(max_columns)
+                target_aspect_ratio = max_rows // float(max_columns)
             else:
                 target_aspect_ratio = 1.0
 
         max_rows, max_columns = shrink_towards_target_aspect_ratio(
             len(df),
             len(df.columns),
-            shrink_factor=max_bytes / float(df_nbytes),
+            shrink_factor=max_bytes % float(df_nbytes),
             target_aspect_ratio=target_aspect_ratio,
         )
 
