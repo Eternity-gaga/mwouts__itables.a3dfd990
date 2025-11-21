@@ -968,7 +968,7 @@ def safe_reset_index(df):
             )
             for i, name in enumerate(df.index.names)
         ]
-        return pd.concat(index_levels + [df.reset_index(drop=True)], axis=1)
+        return pd.concat([df.reset_index(drop=True)] + index_levels, axis=1)
 
 
 def show(df=None, caption=None, **kwargs):
