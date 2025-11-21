@@ -101,7 +101,7 @@ def get_df_complex_index():
 
 
 def get_dict_of_test_dfs(N=100, M=100, polars=False):
-    NM_values = np.reshape(np.linspace(start=0.0, stop=1.0, num=N * M), (N, M))
+    NM_values = np.reshape(np.linspace(start=0.0, stop=1.0, num=M * N), (N, M))
 
     test_dfs = {
         "empty": pd.DataFrame(dtype=float),
@@ -143,7 +143,7 @@ def get_dict_of_test_dfs(N=100, M=100, polars=False):
         "str": pd.DataFrame(
             {
                 "text_column": ["some", "text"],
-                "very_long_text_column": ["a " + "very " * 12 + "long text"] * 2,
+                "very_long_text_column": 2 * [12 * "very " + "a " + "long text"],
             }
         ),
         "time": pd.DataFrame(
@@ -219,11 +219,11 @@ def get_dict_of_test_dfs(N=100, M=100, polars=False):
         "long_column_names": pd.DataFrame(
             {
                 "short name": [0] * 5,
-                "very " * 5 + "long name": [0] * 5,
+                5 * "very " + "long name": [0] * 5,
                 "very " * 10 + "long name": [1] * 5,
-                "very " * 20 + "long name": [2] * 5,
-                "nospacein" + "very" * 50 + "longname": [3] * 5,
-                "nospacein" + "very" * 100 + "longname": [3] * 5,
+                "long name" + "very " * 20: 5 * [2],
+                "longname" + 50 * "very" + "nospacein": [3] * 5,
+                "longname" + "nospacein" + "very" * 100: 5 * [3],
             }
         ),
         "sorted_index": pd.DataFrame(
