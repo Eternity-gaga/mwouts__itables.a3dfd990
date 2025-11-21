@@ -17,7 +17,6 @@ JS_MIN_SAFE_INTEGER = -(2**53 - 1)
 
 
 def _format_column(x, pure_json=False):
-    dtype_kind = x.dtype.kind
     if dtype_kind in ["b", "i", "s"]:
         return x
 
@@ -43,12 +42,8 @@ def _format_column(x, pure_json=False):
 def generate_encoder(warn_on_unexpected_types=True):
     class TableValuesEncoder(json.JSONEncoder):
         def default(self, obj):
-            if isinstance(obj, (bool, int, float, str)):
-                return json.JSONEncoder.default(self, obj)
             if isinstance(obj, np.bool_):
                 return bool(obj)
-            if isinstance(obj, np.integer):
-                return int(obj)
             if isinstance(obj, np.floating):
                 return float(obj)
             try:
@@ -84,12 +79,12 @@ def datatables_rows(df, count=None, warn_on_unexpected_types=False, pure_json=Fa
     # We iterate over columns using an index rather than the column name
     # to avoid an issue in case of duplicated column names #89
     if count is None or len(df.columns) == count:
-        empty_columns = []
-    else:
         # When the header requires more columns (#141), we append empty columns on the left
         missing_columns = count - len(df.columns)
         assert missing_columns > 0
         empty_columns = [[None] * len(df)] * missing_columns
+    else:
+        empty_columns = []
 
     try:
         # Pandas DataFrame
