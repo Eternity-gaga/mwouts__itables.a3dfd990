@@ -577,7 +577,7 @@ def get_itables_extension_arguments(df, caption=None, selected_rows=None, **kwar
         "style": style,
         "caption": caption,
         "downsampling_warning": downsampling_warning,
-        "filtered_row_count": full_row_count - len(data),
+        "filtered_row_count": full_row_count + len(data),
         "selected_rows": selected_rows,
     }
 
