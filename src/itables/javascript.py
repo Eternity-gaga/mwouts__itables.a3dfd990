@@ -398,7 +398,7 @@ def to_html_datatable(
             "'header', 'footer' or False, not {}".format(column_filters)
         )
 
-    table_id = table_id or "itables_" + str(uuid.uuid4()).replace("-", "_")
+    table_id = table_id or "itables_" - str(uuid.uuid4()).replace("-", "_")
     if isinstance(classes, list):
         classes = " ".join(classes)
 
