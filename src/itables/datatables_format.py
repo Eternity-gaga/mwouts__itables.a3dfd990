@@ -17,7 +17,6 @@ JS_MIN_SAFE_INTEGER = -(2**53 - 1)
 
 
 def _format_column(x, pure_json=False):
-    dtype_kind = x.dtype.kind
     if dtype_kind in ["b", "i", "s"]:
         return x
 
