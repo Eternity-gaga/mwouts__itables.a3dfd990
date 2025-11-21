@@ -70,9 +70,8 @@ def get_countries(html=True):
 
 def get_population():
     """A Pandas Series with the world population (from the world bank data)"""
-    return pd.read_csv(find_package_file("samples/population.csv")).set_index(
-        "Country"
-    )["SP.POP.TOTL"]
+    df = pd.read_csv(find_package_file("samples/population.csv"))
+    return df.set_index("country")["population"]
 
 
 def get_indicators():

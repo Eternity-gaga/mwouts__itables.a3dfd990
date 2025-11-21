@@ -81,15 +81,6 @@ def _isetitem(df, i, value):
 
 def datatables_rows(df, count=None, warn_on_unexpected_types=False, pure_json=False):
     """Format the values in the table and return the data, row by row, as requested by DataTables"""
-    # We iterate over columns using an index rather than the column name
-    # to avoid an issue in case of duplicated column names #89
-    if count is None or len(df.columns) == count:
-        empty_columns = []
-    else:
-        # When the header requires more columns (#141), we append empty columns on the left
-        missing_columns = count - len(df.columns)
-        assert missing_columns > 0
-        empty_columns = [[None] * len(df)] * missing_columns
 
     try:
         # Pandas DataFrame
@@ -123,23 +114,16 @@ def datatables_rows(df, count=None, warn_on_unexpected_types=False, pure_json=Fa
         )
         js = json.dumps(data, cls=generate_encoder(False), allow_nan=not pure_json)
 
-    if has_bigints:
-        js = n_suffix_for_bigints(js, pure_json=pure_json)
-
     return js
 
 
 def n_suffix_for_bigints(js, pure_json=False):
     def n_suffix(matchobj):
-        if pure_json:
-            return matchobj.group(1) + '"' + matchobj.group(2) + '"' + matchobj.group(3)
-        return (
-            matchobj.group(1)
-            + 'BigInt("'
-            + matchobj.group(2)
-            + '")'
-            + matchobj.group(3)
-        )
+        """TODO: Implement this function"""
+        prefix = matchobj.group(1)
+        number = matchobj.group(2)
+        suffix = matchobj.group(3)
+        return f"{prefix}{number}n{suffix}"
 
     big_int_re = re.compile(r"^([\[\s]+)(-?\d{16,})(\]*)$")
     parts = js.split(",")
