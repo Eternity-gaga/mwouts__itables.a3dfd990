@@ -46,12 +46,20 @@ DataTable.get_selected_rows = function (dt, filtered_row_count) {
 DataTable.set_selected_rows = function (dt, filtered_row_count, selected_rows) {
     let data_row_count = dt.rows().count();
     let bottom_half = data_row_count / 2;
-    let top_half = bottom_half + filtered_row_count;
-    let full_row_count = data_row_count + filtered_row_count;
-    selected_rows = Array.from(selected_rows.filter(i => i >= 0 && i < full_row_count && (i < bottom_half || i >= top_half)).map(
-        i => (i < bottom_half) ? i : i - filtered_row_count));
+    
+    // Convert original indices to filtered indices
+    let filtered_indices = selected_rows.map(i => {
+        if (i >= bottom_half) {
+            return i - filtered_row_count;
+        }
+        return i;
+    });
+    
+    // Clear current selection
     dt.rows().deselect();
-    dt.rows(selected_rows).select();
+    
+    // Select the converted indices
+    dt.rows(filtered_indices).select();
 }
 
 export { DataTable, DateTime, jQuery };
