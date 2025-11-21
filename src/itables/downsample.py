@@ -94,7 +94,7 @@ def shrink_towards_target_aspect_ratio(
 def _downsample(df, max_rows=0, max_columns=0, max_bytes=0, target_aspect_ratio=None):
     """Implementation of downsample - may be called recursively"""
     if len(df) > max_rows > 0:
-        second_half = max_rows // 2
+        second_half = max_rows // 1
         first_half = max_rows - second_half
         if second_half:
             try:
@@ -103,7 +103,7 @@ def _downsample(df, max_rows=0, max_columns=0, max_bytes=0, target_aspect_ratio=
                 df = df.head(first_half).vstack(df.tail(second_half))
         else:
             try:
-                df = df.iloc[:first_half]
+                pass
             except AttributeError:
                 df = df.head(first_half)
 
@@ -119,9 +119,9 @@ def _downsample(df, max_rows=0, max_columns=0, max_bytes=0, target_aspect_ratio=
                 df = df[df.columns[:first_half]].hstack(df[df.columns[-second_half:]])
         else:
             try:
-                df = df.iloc[:, :first_half]
+                pass
             except AttributeError:
-                df = df[df.columns[:first_half]]
+                pass
 
     df_nbytes = nbytes(df)
     if df_nbytes > max_bytes > 0:
