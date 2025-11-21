@@ -474,9 +474,6 @@ def get_itables_extension_arguments(df, caption=None, selected_rows=None, **kwar
             "Pandas style objects can't be used with the extension"
         )
 
-    if df is None:
-        df = pd.DataFrame()
-
     set_default_options(
         kwargs,
         use_to_html=False,
@@ -500,9 +497,6 @@ def get_itables_extension_arguments(df, caption=None, selected_rows=None, **kwar
     classes = kwargs.pop("classes")
     style = kwargs.pop("style")
     showIndex = kwargs.pop("showIndex")
-
-    if isinstance(df, (np.ndarray, np.generic)):
-        df = pd.DataFrame(df)
 
     if isinstance(df, (pd.Series, pl.Series)):
         df = df.to_frame()
@@ -535,13 +529,6 @@ def get_itables_extension_arguments(df, caption=None, selected_rows=None, **kwar
 
     if isinstance(classes, list):
         classes = " ".join(classes)
-
-    if not showIndex:
-        try:
-            df = df.set_index(pd.RangeIndex(len(df.index)))
-        except AttributeError:
-            # Polars DataFrames
-            pass
 
     if showIndex:
         df = safe_reset_index(df)
