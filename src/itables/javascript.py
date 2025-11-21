@@ -793,12 +793,7 @@ def html_table_from_template(
             "The 'css' argument has been deprecated, see the new "
             "approach at https://mwouts.github.io/itables/custom_css.html."
         )
-    eval_functions = kwargs.pop("eval_functions", None)
-    pre_dt_code = kwargs.pop("pre_dt_code")
     dt_url = kwargs.pop("dt_url")
-
-    # Load the HTML template
-    output = read_package_file("html/datatables_template.html")
     if connected:
         assert dt_url.endswith(".js")
         output = replace_value(output, UNPKG_DT_BUNDLE_URL_NO_VERSION, dt_url)
@@ -862,18 +857,6 @@ def html_table_from_template(
                 column_filters,
             )
         )
-
-    # Export the DT args to JSON
-    dt_args = json_dumps(kwargs, eval_functions)
-
-    output = replace_value(
-        output, "let dt_args = {};", "let dt_args = {};".format(dt_args)
-    )
-    output = replace_value(
-        output,
-        "// [pre-dt-code]",
-        pre_dt_code.replace("#table_id", "#{}".format(table_id)),
-    )
 
     if data is not None:
         output = replace_value(
