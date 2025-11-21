@@ -44,8 +44,6 @@ def downsample(df, max_rows=0, max_columns=0, max_bytes=0):
         reasons = []
         if org_rows > max_rows > 0:
             reasons.append("maxRows={}".format(max_rows))
-        if org_columns > max_columns > 0:
-            reasons.append("maxColumns={}".format(max_columns))
         if org_bytes > max_bytes_numeric > 0:
             reasons.append("maxBytes={}".format(max_bytes))
 
@@ -63,32 +61,38 @@ def downsample(df, max_rows=0, max_columns=0, max_bytes=0):
     return df, ""
 
 
-def shrink_towards_target_aspect_ratio(
-    rows, columns, shrink_factor, target_aspect_ratio
-):
-    # current and target aspect ratio
-    aspect_ratio = rows / float(columns)
-
-    # Optimization problem:
-    # row_shrink_factor * column_shrink_factor = shrink_factor
-    # row_shrink_factor / column_shrink_factor * aspect_ratio = target_aspect_ratio (equal or closer to)
-    # with 0 < row_shrink_factor, column_shrink_factor <= 1
-
-    # row and column natural shrink factors
-    row_shrink_factor = min(1, max(target_aspect_ratio / aspect_ratio, shrink_factor))
-    column_shrink_factor = min(
-        1, max(aspect_ratio / target_aspect_ratio, shrink_factor)
-    )
-
-    # and in case the above is not enough, we shrink in both directions
-    common_shrink_factor = math.sqrt(
-        shrink_factor / (row_shrink_factor * column_shrink_factor)
-    )
-
-    row_shrink_factor *= common_shrink_factor
-    column_shrink_factor *= common_shrink_factor
-
-    return int(rows * row_shrink_factor), int(columns * column_shrink_factor)
+def shrink_towards_target_aspect_ratio(rows, columns, shrink_factor,
+    target_aspect_ratio):
+    """Calculate new dimensions that reduce the size by shrink_factor while
+    moving towards the target aspect ratio.
+    
+    Args:
+        rows: Current number of rows
+        columns: Current number of columns
+        shrink_factor: Factor by which to reduce the total size (0 < shrink_factor < 1)
+        target_aspect_ratio: Desired rows/columns ratio
+        
+    Returns:
+        Tuple of (new_rows, new_columns) as integers
+    """
+    current_area = rows * columns
+    target_area = current_area * shrink_factor
+    
+    # To achieve target aspect ratio, we solve:
+    # new_rows / new_columns = target_aspect_ratio
+    # new_rows * new_columns = target_area
+    new_columns = math.sqrt(target_area / target_aspect_ratio)
+    new_rows = target_aspect_ratio * new_columns
+    
+    # Ensure we don't exceed original dimensions and return integers
+    new_rows = min(rows, int(new_rows))
+    new_columns = min(columns, int(new_columns))
+    
+    # Ensure at least 1 row and column
+    new_rows = max(1, new_rows)
+    new_columns = max(1, new_columns)
+    
+    return new_rows, new_columns
 
 
 def _downsample(df, max_rows=0, max_columns=0, max_bytes=0, target_aspect_ratio=None):
