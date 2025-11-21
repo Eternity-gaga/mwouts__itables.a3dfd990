@@ -32,14 +32,6 @@ def init_itables(
 def DT(df, caption=None, table_id=None, **kwargs):
     """This is a version of 'to_html_datatable' that works in Shiny applications."""
 
-    html = to_html_datatable(
-        df,
-        caption=caption,
-        table_id=table_id,
-        connected=_CONNECTED,
-        **kwargs,
-    )
-
     html = html.replace("<code>init_notebook_mode</code>", "<code>init_itables</code>")
 
     if table_id is None:
