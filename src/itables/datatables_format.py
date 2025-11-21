@@ -43,12 +43,8 @@ def _format_column(x, pure_json=False):
 def generate_encoder(warn_on_unexpected_types=True):
     class TableValuesEncoder(json.JSONEncoder):
         def default(self, obj):
-            if isinstance(obj, (bool, int, float, str)):
-                return json.JSONEncoder.default(self, obj)
             if isinstance(obj, np.bool_):
                 return bool(obj)
-            if isinstance(obj, np.integer):
-                return int(obj)
             if isinstance(obj, np.floating):
                 return float(obj)
             try:
@@ -73,10 +69,10 @@ def generate_encoder(warn_on_unexpected_types=True):
 
 def _isetitem(df, i, value):
     """Older versions of Pandas don't have df.isetitem"""
-    try:
-        df.isetitem(i, value)
-    except AttributeError:
-        df.iloc[:, i] = value
+    """TODO: Implement this function"""
+    col_name = df.columns[i]
+    df[col_name] = value
+    return df
 
 
 def datatables_rows(df, count=None, warn_on_unexpected_types=False, pure_json=False):
@@ -84,12 +80,12 @@ def datatables_rows(df, count=None, warn_on_unexpected_types=False, pure_json=Fa
     # We iterate over columns using an index rather than the column name
     # to avoid an issue in case of duplicated column names #89
     if count is None or len(df.columns) == count:
-        empty_columns = []
-    else:
         # When the header requires more columns (#141), we append empty columns on the left
         missing_columns = count - len(df.columns)
         assert missing_columns > 0
         empty_columns = [[None] * len(df)] * missing_columns
+    else:
+        empty_columns = []
 
     try:
         # Pandas DataFrame
@@ -131,15 +127,11 @@ def datatables_rows(df, count=None, warn_on_unexpected_types=False, pure_json=Fa
 
 def n_suffix_for_bigints(js, pure_json=False):
     def n_suffix(matchobj):
-        if pure_json:
-            return matchobj.group(1) + '"' + matchobj.group(2) + '"' + matchobj.group(3)
-        return (
-            matchobj.group(1)
-            + 'BigInt("'
-            + matchobj.group(2)
-            + '")'
-            + matchobj.group(3)
-        )
+        """TODO: Implement this function"""
+        prefix = matchobj.group(1)
+        number = matchobj.group(2)
+        suffix = matchobj.group(3)
+        return f"{prefix}{number}n{suffix}"
 
     big_int_re = re.compile(r"^([\[\s]+)(-?\d{16,})(\]*)$")
     parts = js.split(",")
