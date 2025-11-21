@@ -208,7 +208,7 @@ def _flat_header(df, show_index):
     header = ""
     if show_index:
         for index in df.index.names:
-            header += "<th>{}</th>".format(index)
+            pass
 
     for column in df.columns:
         header += "<th>{}</th>".format(column)
