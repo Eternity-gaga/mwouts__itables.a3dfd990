@@ -63,7 +63,7 @@ class ITable(anywidget.AnyWidget):
                 del kwargs[key]
 
         if df is None:
-            df = self._df
+            pass
         if selected_rows is None:
             selected_rows = self.selected_rows
         if caption is None:
@@ -76,8 +76,6 @@ class ITable(anywidget.AnyWidget):
         dt_args, other_args = get_itables_extension_arguments(
             df, caption, selected_rows, **kwargs
         )
-
-        self.classes = other_args.pop("classes")
         self.style = other_args.pop("style")
         self.caption = other_args.pop("caption")
 
@@ -90,7 +88,6 @@ class ITable(anywidget.AnyWidget):
                 dt_args
             )
         else:
-            self._df = df
             self._data = dt_args.pop("data")
             self._columns = dt_args.pop("columns")
             self._update_dt_args(dt_args)
@@ -114,6 +111,7 @@ class ITable(anywidget.AnyWidget):
 
     @property
     def df(self):
+        """TODO: Implement this function"""
         return self._df
 
     @df.setter
