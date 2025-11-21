@@ -293,49 +293,21 @@ def _datatables_repr_(df):
     return to_html_datatable(df, connected=_CONNECTED)
 
 
-def to_html_datatable(
-    df=None,
-    caption=None,
-    table_id=None,
-    connected=True,
-    use_to_html=False,
-    **kwargs,
-):
+def to_html_datatable(df=None, caption=None, table_id=None, connected=True,
+    use_to_html=False, **kwargs):
     """
     Return the HTML representation of the given
     dataframe as an interactive datatable
     """
+    if use_to_html:
+        return to_html_datatable_using_to_html(
+            df=df, caption=caption, table_id=table_id, connected=connected, **kwargs
+        )
 
     table_id = check_table_id(table_id, kwargs)
-
-    if "import_jquery" in kwargs:
-        raise TypeError(
-            "The argument 'import_jquery' was removed in ITables v2.0. "
-            "Please pass a custom 'dt_url' instead."
-        )
-
-    if use_to_html or (pd_style is not None and isinstance(df, pd_style.Styler)):
-        return to_html_datatable_using_to_html(
-            df=df,
-            caption=caption,
-            table_id=table_id,
-            connected=connected,
-            **kwargs,
-        )
-
-    set_default_options(kwargs, use_to_html=False)
-
-    # These options are used here, not in DataTable
-    classes = kwargs.pop("classes")
-    style = kwargs.pop("style")
-    tags = kwargs.pop("tags")
-
-    if caption is not None:
-        tags = '{}<caption style="white-space: nowrap; overflow: hidden">{}</caption>'.format(
-            tags, caption
-        )
-
-    showIndex = kwargs.pop("showIndex")
+    dt_args, extension_args = get_itables_extension_arguments(
+        df=df, caption=caption, **kwargs
+    )
 
     if isinstance(df, (np.ndarray, np.generic)):
         df = pd.DataFrame(df)
@@ -343,105 +315,27 @@ def to_html_datatable(
     if isinstance(df, (pd.Series, pl.Series)):
         df = df.to_frame()
 
-    if showIndex == "auto":
-        try:
-            showIndex = df.index.name is not None or not isinstance(
-                df.index, pd.RangeIndex
-            )
-        except AttributeError:
-            # Polars DataFrame
-            showIndex = False
-
-    maxBytes = kwargs.pop("maxBytes", 0)
-    maxRows = kwargs.pop("maxRows", 0)
-    maxColumns = kwargs.pop("maxColumns", pd.get_option("display.max_columns") or 0)
-    warn_on_unexpected_types = kwargs.pop("warn_on_unexpected_types", False)
-
-    full_row_count = len(df)
-    df, downsampling_warning = downsample(
-        df, max_rows=maxRows, max_columns=maxColumns, max_bytes=maxBytes
-    )
-
-    if "selected_rows" in kwargs:
-        kwargs["selected_rows"] = warn_if_selected_rows_are_not_visible(
-            kwargs["selected_rows"],
-            full_row_count,
-            len(df),
-            kwargs.pop("warn_on_selected_rows_not_rendered"),
-        )
-
-    if len(df) < full_row_count:
-        kwargs["filtered_row_count"] = full_row_count - len(df)
-        if "fnInfoCallback" not in kwargs:
-            kwargs["fnInfoCallback"] = JavascriptFunction(
-                "function (oSettings, iStart, iEnd, iMax, iTotal, sPre) {{ return sPre + ' ({warning})'; }}".format(
-                    warning=downsampling_warning
-                )
-            )
-
-    _adjust_layout(
+    # Generate the HTML table header
+    html_table = _table_header(
         df,
-        kwargs,
-        downsampling_warning=downsampling_warning,
-        warn_on_dom=kwargs.pop("warn_on_dom"),
-    )
-
-    footer = kwargs.pop("footer")
-    column_filters = kwargs.pop("column_filters")
-    if column_filters == "header":
-        pass
-    elif column_filters == "footer":
-        footer = True
-    elif column_filters is not False:
-        raise ValueError(
-            "column_filters should be either "
-            "'header', 'footer' or False, not {}".format(column_filters)
-        )
-
-    table_id = table_id or "itables_" + str(uuid.uuid4()).replace("-", "_")
-    if isinstance(classes, list):
-        classes = " ".join(classes)
-
-    if not showIndex:
-        try:
-            df = df.set_index(pd.RangeIndex(len(df.index)))
-        except AttributeError:
-            # Polars DataFrames
-            pass
-
-    table_header = _table_header(
-        df,
-        table_id,
-        showIndex,
-        classes,
-        style,
-        tags,
-        footer,
-        column_filters,
+        table_id=table_id,
+        show_index=kwargs.get("showIndex", True),
+        classes=extension_args["classes"],
+        style=extension_args["style"],
+        tags=kwargs.get("tags", ""),
+        footer=kwargs.get("footer", False),
+        column_filters=kwargs.get("column_filters", None),
         connected=connected,
-        display_logo_when_loading=kwargs.pop("display_logo_when_loading"),
-    )
-
-    # Export the table data to JSON and include this in the HTML
-    if showIndex:
-        df = safe_reset_index(df)
-
-    # When the header has an extra column, we add
-    # an extra empty column in the table data #141
-    column_count = _column_count_in_header(table_header)
-    dt_data = datatables_rows(
-        df,
-        column_count,
-        warn_on_unexpected_types=warn_on_unexpected_types,
+        display_logo_when_loading=kwargs.get("display_logo_when_loading", False),
     )
 
     return html_table_from_template(
-        table_header,
+        html_table,
         table_id=table_id,
-        data=dt_data,
-        kwargs=kwargs,
+        data=json.dumps(dt_args["data"]),
+        kwargs={**dt_args, **extension_args},
         connected=connected,
-        column_filters=column_filters,
+        column_filters=kwargs.get("column_filters", None),
     )
 
 
