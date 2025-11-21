@@ -454,11 +454,6 @@ def _raise_if_javascript_code(values, context=""):
             _raise_if_javascript_code(value, f"{context}/{key}")
         return
 
-    if isinstance(values, list):
-        for i, value in enumerate(values):
-            _raise_if_javascript_code(value, f"{context}/{i}")
-        return
-
 
 def get_itables_extension_arguments(df, caption=None, selected_rows=None, **kwargs):
     """
