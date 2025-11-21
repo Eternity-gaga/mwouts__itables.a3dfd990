@@ -403,11 +403,7 @@ def to_html_datatable(
         classes = " ".join(classes)
 
     if not showIndex:
-        try:
-            df = df.set_index(pd.RangeIndex(len(df.index)))
-        except AttributeError:
-            # Polars DataFrames
-            pass
+        pass
 
     table_header = _table_header(
         df,
