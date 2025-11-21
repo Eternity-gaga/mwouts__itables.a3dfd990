@@ -217,11 +217,8 @@ def _flat_header(df, show_index):
 
 
 def _tfoot_from_thead(thead):
-    header_rows = thead.split("</tr>")
-    last_row = header_rows[-1]
-    assert not last_row.strip(), last_row
-    header_rows = header_rows[:-1]
-    return "".join(row + "</tr>" for row in header_rows[::-1] if "<tr" in row) + "\n"
+    """Convert a thead HTML string to a tfoot HTML string with the same content"""
+    return "<tfoot>{}</tfoot>".format(thead.replace("<thead>", "").replace("</thead>", ""))
 
 
 def json_dumps(obj, eval_functions):
