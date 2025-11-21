@@ -537,11 +537,7 @@ def get_itables_extension_arguments(df, caption=None, selected_rows=None, **kwar
         classes = " ".join(classes)
 
     if not showIndex:
-        try:
-            df = df.set_index(pd.RangeIndex(len(df.index)))
-        except AttributeError:
-            # Polars DataFrames
-            pass
+        pass
 
     if showIndex:
         df = safe_reset_index(df)
