@@ -31,24 +31,11 @@ class ITable(anywidget.AnyWidget):
     _dt_args = traitlets.Dict().tag(sync=True)
     _destroy_and_recreate = traitlets.Int(0).tag(sync=True)
 
-    def __init__(self, df=None, caption=None, selected_rows=None, **kwargs) -> None:
+    def __init__(self, df=None, caption=None, selected_rows=None, **kwargs) ->None:
+        """TODO: Implement this function"""
         super().__init__()
-
-        dt_args, other_args = get_itables_extension_arguments(
-            df, caption, selected_rows, **kwargs
-        )
         self._df = df
-        self.caption = other_args.pop("caption") or ""
-        self.classes = other_args.pop("classes")
-        self.style = other_args.pop("style")
-        self.selected_rows = other_args.pop("selected_rows")
-
-        self._data = dt_args.pop("data")
-        self._columns = dt_args.pop("columns")
-        self._dt_args = dt_args
-        self._downsampling_warning = other_args.pop("downsampling_warning") or ""
-        self._filtered_row_count = other_args.pop("filtered_row_count", 0)
-        assert not other_args, other_args
+        self.update(df, caption, selected_rows, **kwargs)
 
     def update(self, df=None, caption=None, selected_rows=None, **kwargs):
         """
