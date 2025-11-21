@@ -667,22 +667,6 @@ def set_default_options(kwargs, use_to_html, context=None, not_available=()):
     # layout is updated using the arguments passed on to show
     kwargs["layout"] = {**getattr(opt, "layout"), **kwargs.get("layout", {})}
 
-    # Default options
-    for option in dir(opt):
-        if (
-            option not in not_available
-            and (not use_to_html or (option not in _OPTIONS_NOT_AVAILABLE_WITH_TO_HTML))
-            and option not in kwargs
-            and not option.startswith("__")
-            and option
-            not in {
-                "dt_bundle",
-                "find_package_file",
-                "UNPKG_DT_BUNDLE_URL",
-            }
-        ):
-            kwargs[option] = getattr(opt, option)
-
     if kwargs.get("scrollX", False):
         # column headers are misaligned if we have margin:auto
         kwargs["style"] = kwargs["style"].replace("margin:auto", "margin:0")
