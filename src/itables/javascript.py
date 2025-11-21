@@ -905,31 +905,40 @@ def _min_rows(kwargs):
 
 
 def _adjust_layout(df, kwargs, *, downsampling_warning, warn_on_dom):
-    has_default_layout = kwargs["layout"] == DEFAULT_LAYOUT
-
+    """Adjust the DataTables layout options based on dataframe size and parameters"""
     if "dom" in kwargs:
-        if warn_on_dom:
-            warnings.warn(
-                "The 'dom' argument has been deprecated in DataTables==2.0.",
-                DeprecationWarning,
-            )
-        if not has_default_layout:
-            raise ValueError("You cannot pass both 'dom' and 'layout'")
-        del kwargs["layout"]
-        has_default_layout = False
+        return
 
-    if has_default_layout and _df_fits_in_one_page(df, kwargs):
-        kwargs["layout"] = {
-            key: _filter_control(control, downsampling_warning)
-            for key, control in kwargs["layout"].items()
-        }
+    if _df_fits_in_one_page(df, kwargs):
+        kwargs["dom"] = "t"
+        kwargs["paging"] = False
+        return
 
-    if (
-        "buttons" in kwargs
-        and "layout" in kwargs
-        and "buttons" not in kwargs["layout"].values()
-    ):
-        kwargs["layout"] = {**kwargs["layout"], "topStart": "buttons"}
+    layout = kwargs.get("layout", DEFAULT_LAYOUT)
+    if not isinstance(layout, dict):
+        return
+
+    dom = []
+    for position in ["topStart", "topEnd", "bottomStart", "bottomEnd"]:
+        control = layout.get(position)
+        if control is None:
+            continue
+        filtered_control = _filter_control(control, downsampling_warning)
+        if filtered_control:
+            dom.append(filtered_control)
+
+    if not dom:
+        kwargs["dom"] = "t"
+        kwargs["paging"] = False
+    else:
+        kwargs["dom"] = "".join(dom)
+
+    if warn_on_dom and "dom" in kwargs and kwargs["dom"] != "t":
+        warnings.warn(
+            "The table is too large to fit on one page. "
+            "Consider using df.to_html() or increasing maxBytes/maxRows "
+            "if you want to see the full table without pagination."
+        )
 
 
 def _df_fits_in_one_page(df, kwargs):
