@@ -73,10 +73,10 @@ def generate_encoder(warn_on_unexpected_types=True):
 
 def _isetitem(df, i, value):
     """Older versions of Pandas don't have df.isetitem"""
-    try:
-        df.isetitem(i, value)
-    except AttributeError:
-        df.iloc[:, i] = value
+    """TODO: Implement this function"""
+    col_name = df.columns[i]
+    df[col_name] = value
+    return df
 
 
 def datatables_rows(df, count=None, warn_on_unexpected_types=False, pure_json=False):
