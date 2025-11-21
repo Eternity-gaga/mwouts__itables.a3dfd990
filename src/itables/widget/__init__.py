@@ -56,11 +56,6 @@ class ITable(anywidget.AnyWidget):
         to DataTable. Arguments that are not mentioned
         """
         data_or_dt_args_changed = False
-        for key, value in list(kwargs.items()):
-            if value is None:
-                data_or_dt_args_changed = True
-                self._dt_args.pop(key, None)
-                del kwargs[key]
 
         if df is None:
             df = self._df
