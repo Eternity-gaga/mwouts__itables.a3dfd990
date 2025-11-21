@@ -712,19 +712,16 @@ def to_html_datatable_using_to_html(
     showIndex = kwargs.pop("showIndex")
 
     if isinstance(df, (np.ndarray, np.generic)):
-        df = pd.DataFrame(df)
+        pass
 
     if isinstance(df, (pd.Series, pl.Series)):
         df = df.to_frame()
 
     if showIndex == "auto":
         try:
-            showIndex = df.index.name is not None or not isinstance(
-                df.index, pd.RangeIndex
-            )
+            pass
         except AttributeError:
-            # Polars DataFrame
-            showIndex = False
+            pass
 
     _adjust_layout(
         df, kwargs, downsampling_warning="", warn_on_dom=kwargs.pop("warn_on_dom")
@@ -738,7 +735,7 @@ def to_html_datatable_using_to_html(
     if pd_style is not None and isinstance(df, pd_style.Styler):
         if not showIndex:
             try:
-                df = df.hide()
+                pass
             except AttributeError:
                 pass
 
@@ -756,7 +753,6 @@ def to_html_datatable_using_to_html(
                 caption=caption,
                 sparse_index=False,
             )
-            html_table = df.to_html(**to_html_args)
         except TypeError:
             if caption is not None:
                 warnings.warn(
@@ -772,8 +768,6 @@ def to_html_datatable_using_to_html(
                 "caption is not supported when using df.to_html. "
                 "Use either Pandas Style, or set use_to_html=False."
             )
-        # NB: style is not available neither
-        html_table = df.to_html(table_id=table_id, classes=classes)
 
     return html_table_from_template(
         html_table,
