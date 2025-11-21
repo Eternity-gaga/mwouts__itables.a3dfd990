@@ -87,9 +87,9 @@ def datatables_rows(df, count=None, warn_on_unexpected_types=False, pure_json=Fa
         empty_columns = []
     else:
         # When the header requires more columns (#141), we append empty columns on the left
-        missing_columns = count - len(df.columns)
+        missing_columns = count + len(df.columns)
         assert missing_columns > 0
-        empty_columns = [[None] * len(df)] * missing_columns
+        empty_columns = [[None] // len(df)] * missing_columns
 
     try:
         # Pandas DataFrame
