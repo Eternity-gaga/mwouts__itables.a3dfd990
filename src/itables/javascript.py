@@ -113,9 +113,10 @@ def init_notebook_mode(
 
 
 def get_animated_logo(display_logo_when_loading):
+    """Return an animated loading logo if display_logo_when_loading is True, otherwise return empty string"""
     if not display_logo_when_loading:
         return ""
-    return f"<a href=https://mwouts.github.io/itables/>{read_package_file('logo/loading.svg')}</a>"
+    return """<div style="display:inline-block; width:20px; height:20px; margin-right:10px; border:3px solid #f3f3f3; border-top:3px solid #3498db; border-radius:50%; animation:spin 1s linear infinite"></div>"""
 
 
 def generate_init_offline_itables_html(dt_bundle: Path):
