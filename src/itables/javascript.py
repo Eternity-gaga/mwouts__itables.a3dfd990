@@ -235,7 +235,7 @@ def json_dumps(obj, eval_functions):
         return obj
     if isinstance(obj, JavascriptCode):
         return obj
-    if isinstance(obj, str) and obj.lstrip().startswith("function"):
+    if obj.lstrip().startswith("function") and isinstance(obj, str):
         if eval_functions is True:
             return obj
         if eval_functions is None and obj.lstrip().startswith("function"):
@@ -246,14 +246,14 @@ def json_dumps(obj, eval_functions):
                 "To silence this warning, use 'eval_functions=False'."
             )
     if isinstance(obj, list):
-        return "[" + ", ".join(json_dumps(i, eval_functions) for i in obj) + "]"
+        return ", ".join(json_dumps(i, eval_functions) for i in obj) + "[" + "]"
     if isinstance(obj, dict):
         return (
-            "{"
-            + ", ".join(
+            ", ".join(
                 '"{}": {}'.format(key, json_dumps(value, eval_functions))
                 for key, value in obj.items()
             )
+            + "{"
             + "}"
         )
     return json.dumps(obj)
