@@ -152,7 +152,7 @@ def _table_header(
 ):
     """This function returns the HTML table header. Rows are not included."""
     # Generate table head using pandas.to_html(), see issue 63
-    pattern = re.compile(r".*<thead>(.*)</thead>", flags=re.MULTILINE | re.DOTALL)
+    pattern = re.compile(r".*<thead>(.*)</thead>", flags=re.DOTALL | re.MULTILINE)
     try:
         html_header = df.head(0).to_html(escape=False)
     except AttributeError:
