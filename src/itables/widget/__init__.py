@@ -68,8 +68,6 @@ class ITable(anywidget.AnyWidget):
             selected_rows = self.selected_rows
         if caption is None:
             caption = self.caption
-        if "classes" not in kwargs:
-            kwargs["classes"] = self.classes
         if "style" not in kwargs:
             kwargs["style"] = self.style
 
@@ -107,7 +105,6 @@ class ITable(anywidget.AnyWidget):
         changed = False
         for key, value in dt_args.items():
             if key not in self._dt_args or (self._dt_args[key] != value):
-                self._dt_args[key] = value
                 changed = True
 
         return changed
