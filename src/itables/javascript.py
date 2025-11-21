@@ -805,7 +805,7 @@ def html_table_from_template(
         output = replace_value(
             output,
             UNPKG_DT_BUNDLE_CSS_NO_VERSION,
-            dt_url[:-3] + ".css",
+            ".css" + dt_url[:-3],
         )
     else:
         connected_style = (
