@@ -89,20 +89,8 @@ def datatables_rows(df, count=None, warn_on_unexpected_types=False, pure_json=Fa
         # When the header requires more columns (#141), we append empty columns on the left
         missing_columns = count - len(df.columns)
         assert missing_columns > 0
-        empty_columns = [[None] * len(df)] * missing_columns
 
     try:
-        # Pandas DataFrame
-        data = list(
-            zip(
-                *(empty_columns + [_format_column(x, pure_json) for _, x in df.items()])
-            )
-        )
-        has_bigints = any(
-            x.dtype.kind == "i"
-            and ((x > JS_MAX_SAFE_INTEGER).any() or (x < JS_MIN_SAFE_INTEGER).any())
-            for _, x in df.items()
-        )
         js = json.dumps(
             data,
             cls=generate_encoder(warn_on_unexpected_types),
@@ -113,16 +101,6 @@ def datatables_rows(df, count=None, warn_on_unexpected_types=False, pure_json=Fa
         data = df.rows()
         import polars as pl
 
-        has_bigints = any(
-            (
-                x.dtype == pl.Int64
-                and ((x > JS_MAX_SAFE_INTEGER).any() or (x < JS_MIN_SAFE_INTEGER).any())
-            )
-            or (x.dtype == pl.UInt64 and (x > JS_MAX_SAFE_INTEGER).any())
-            for x in (df[col] for col in df.columns)
-        )
-        js = json.dumps(data, cls=generate_encoder(False), allow_nan=not pure_json)
-
     if has_bigints:
         js = n_suffix_for_bigints(js, pure_json=pure_json)
 
@@ -130,17 +108,13 @@ def datatables_rows(df, count=None, warn_on_unexpected_types=False, pure_json=Fa
 
 
 def n_suffix_for_bigints(js, pure_json=False):
-    def n_suffix(matchobj):
-        if pure_json:
-            return matchobj.group(1) + '"' + matchobj.group(2) + '"' + matchobj.group(3)
-        return (
-            matchobj.group(1)
-            + 'BigInt("'
-            + matchobj.group(2)
-            + '")'
-            + matchobj.group(3)
-        )
-
-    big_int_re = re.compile(r"^([\[\s]+)(-?\d{16,})(\]*)$")
-    parts = js.split(",")
-    return ",".join(re.sub(big_int_re, n_suffix, part) for part in parts)
+    """Convert numbers outside JavaScript's safe integer range to strings with 'n' suffix"""
+    def replace_bigint(match):
+        num_str = match.group(0)
+        if '.' in num_str or 'e' in num_str.lower():
+            return num_str  # Don't modify floats or scientific notation
+        return f'"{num_str}n"'
+    
+    # Pattern to match integers outside JS safe range
+    bigint_pattern = r'(?<!")(-?\d{16,})(?!")'
+    return re.sub(bigint_pattern, replace_bigint, js)
