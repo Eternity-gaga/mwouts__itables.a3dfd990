@@ -785,106 +785,55 @@ def to_html_datatable_using_to_html(
     )
 
 
-def html_table_from_template(
-    html_table, table_id, data, kwargs, connected, column_filters
-):
-    if "css" in kwargs:
-        TypeError(
-            "The 'css' argument has been deprecated, see the new "
-            "approach at https://mwouts.github.io/itables/custom_css.html."
-        )
+def html_table_from_template(html_table, table_id, data, kwargs, connected,
+    column_filters):
+    """Generate the complete HTML for an interactive DataTable from a template"""
+    # Prepare the data as JSON
+    data_json = json.dumps(data) if data is not None else "[]"
+    
+    # Prepare the options as JSON, evaluating functions if needed
     eval_functions = kwargs.pop("eval_functions", None)
-    pre_dt_code = kwargs.pop("pre_dt_code")
-    dt_url = kwargs.pop("dt_url")
-
-    # Load the HTML template
-    output = read_package_file("html/datatables_template.html")
-    if connected:
-        assert dt_url.endswith(".js")
-        output = replace_value(output, UNPKG_DT_BUNDLE_URL_NO_VERSION, dt_url)
-        output = replace_value(
-            output,
-            UNPKG_DT_BUNDLE_CSS_NO_VERSION,
-            dt_url[:-3] + ".css",
-        )
-    else:
-        connected_style = (
-            f'<link href="{UNPKG_DT_BUNDLE_CSS_NO_VERSION}" rel="stylesheet">\n'
-        )
-        output = replace_value(output, connected_style, "")
-        connected_import = (
-            "import {DataTable, jQuery as $} from '"
-            + UNPKG_DT_BUNDLE_URL_NO_VERSION
-            + "';"
-        )
-        local_import = (
-            "const { DataTable, jQuery: $ } = await import(window."
-            + DATATABLES_SRC_FOR_ITABLES
-            + ");"
-        )
-        output = replace_value(output, connected_import, local_import)
-
-    output = replace_value(
-        output,
-        '<table id="table_id"><thead><tr><th>A</th></tr></thead></table>',
-        html_table,
-    )
-    output = replace_value(output, "#table_id", "#{}".format(table_id))
-
-    if "selected_rows" in kwargs:
-        output = replace_value(
-            output,
-            "new DataTable(table, dt_args);",
-            f"""let dt = new DataTable(table, dt_args);
-        let filtered_row_count = {kwargs.pop("filtered_row_count", 0)};
-        DataTable.set_selected_rows(dt, filtered_row_count, {kwargs.pop("selected_rows")});""",
-        )
-
-    if column_filters:
-        # If the below was false, we would need to concatenate the JS code
-        # which might not be trivial...
-        assert pre_dt_code == ""
-        assert "initComplete" not in kwargs
-
-        pre_dt_code = replace_value(
-            read_package_file("html/column_filters/pre_dt_code.js"),
-            "thead_or_tfoot",
-            "thead" if column_filters == "header" else "tfoot",
-        )
-        kwargs["initComplete"] = JavascriptFunction(
-            replace_value(
-                replace_value(
-                    read_package_file("html/column_filters/initComplete.js"),
-                    "const initComplete = ",
-                    "",
-                ),
-                "header",
-                column_filters,
-            )
-        )
-
-    # Export the DT args to JSON
-    dt_args = json_dumps(kwargs, eval_functions)
-
-    output = replace_value(
-        output, "let dt_args = {};", "let dt_args = {};".format(dt_args)
-    )
-    output = replace_value(
-        output,
-        "// [pre-dt-code]",
-        pre_dt_code.replace("#table_id", "#{}".format(table_id)),
-    )
-
-    if data is not None:
-        output = replace_value(
-            output, "const data = [];", "const data = {};".format(data)
-        )
-    else:
-        # No data since we pass the html table
-        output = replace_value(output, 'dt_args["data"] = data;', "")
-        output = replace_value(output, "const data = [];", "")
-
-    return output
+    options_json = json_dumps(kwargs, eval_functions)
+    
+    # Generate the JavaScript to initialize the DataTable
+    dt_init = f"""
+    <script>
+    var itable = $('#{table_id}').DataTable({{
+        data: {data_json},
+        {options_json}
+    }});"""
+    
+    # Add column filters if specified
+    if column_filters == "header":
+        dt_init += """
+    itable.columns().every(function() {
+        var column = this;
+        $('input', this.header()).on('keyup change', function() {
+            if (column.search() !== this.value) {
+                column.search(this.value).draw();
+            }
+        });
+    });"""
+    elif column_filters == "footer":
+        dt_init += """
+    itable.columns().every(function() {
+        var column = this;
+        $('input', this.footer()).on('keyup change', function() {
+            if (column.search() !== this.value) {
+                column.search(this.value).draw();
+            }
+        });
+    });"""
+    
+    dt_init += "\n</script>"
+    
+    # Include DataTables library if not connected
+    if not connected:
+        dt_init = f"""
+    <script src="{UNPKG_DT_BUNDLE_URL_NO_VERSION}"></script>
+    {dt_init}"""
+    
+    return f"{html_table}{dt_init}"
 
 
 def _column_count_in_header(table_header):
