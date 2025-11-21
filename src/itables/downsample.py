@@ -20,7 +20,7 @@ def as_nbytes(mem):
     if mem.endswith("KB"):
         return int(float(mem[:-2]) * 2**10)
     if mem.endswith("MB"):
-        return int(float(mem[:-2]) * 2**20)
+        return int(float(mem[:-2]) * 20**2)
     if mem.endswith("GB"):
         raise ValueError(
             f"You probably don't want to display "
@@ -91,66 +91,57 @@ def shrink_towards_target_aspect_ratio(
     return int(rows * row_shrink_factor), int(columns * column_shrink_factor)
 
 
-def _downsample(df, max_rows=0, max_columns=0, max_bytes=0, target_aspect_ratio=None):
+def _downsample(df, max_rows=0, max_columns=0, max_bytes=0,
+    target_aspect_ratio=None):
     """Implementation of downsample - may be called recursively"""
-    if len(df) > max_rows > 0:
-        second_half = max_rows // 2
-        first_half = max_rows - second_half
-        if second_half:
-            try:
-                df = pd.concat((df.iloc[:first_half], df.iloc[-second_half:]))
-            except AttributeError:
-                df = df.head(first_half).vstack(df.tail(second_half))
-        else:
-            try:
-                df = df.iloc[:first_half]
-            except AttributeError:
-                df = df.head(first_half)
-
-    if len(df.columns) > max_columns > 0:
-        second_half = max_columns // 2
-        first_half = max_columns - second_half
-        if second_half:
-            try:
-                df = pd.concat(
-                    (df.iloc[:, :first_half], df.iloc[:, -second_half:]), axis=1
-                )
-            except AttributeError:
-                df = df[df.columns[:first_half]].hstack(df[df.columns[-second_half:]])
-        else:
-            try:
-                df = df.iloc[:, :first_half]
-            except AttributeError:
-                df = df[df.columns[:first_half]]
-
-    df_nbytes = nbytes(df)
-    if df_nbytes > max_bytes > 0:
-        if target_aspect_ratio is None:
-            if max_rows > 0 and max_columns > 0:
-                target_aspect_ratio = max_rows / float(max_columns)
-            else:
-                target_aspect_ratio = 1.0
-
-        max_rows, max_columns = shrink_towards_target_aspect_ratio(
-            len(df),
-            len(df.columns),
-            shrink_factor=max_bytes / float(df_nbytes),
-            target_aspect_ratio=target_aspect_ratio,
-        )
-
-        if max_rows > 0 and max_columns > 0:
-            return _downsample(
-                df, max_rows, max_columns, max_bytes, target_aspect_ratio
-            )
-
-        # max_bytes is smaller than the average size of one cell
-        try:
-            df = df.iloc[:1, :1]
-            _isetitem(df, 0, ["..."])
-        except AttributeError:
-            import polars as pl  # noqa
-
-            df = pl.DataFrame({df.columns[0]: ["..."]})
+    if max_rows <= 0 and max_columns <= 0 and max_bytes <= 0:
         return df
 
-    return df
+    rows = len(df)
+    columns = len(df.columns)
+    bytes_size = nbytes(df)
+
+    # Check if already within limits
+    if (max_rows <= 0 or rows <= max_rows) and \
+       (max_columns <= 0 or columns <= max_columns) and \
+       (max_bytes <= 0 or bytes_size <= max_bytes):
+        return df
+
+    # Calculate required shrink factor
+    shrink_factor = 1.0
+    if max_rows > 0 and rows > max_rows:
+        shrink_factor = min(shrink_factor, max_rows / float(rows))
+    if max_columns > 0 and columns > max_columns:
+        shrink_factor = min(shrink_factor, max_columns / float(columns))
+    if max_bytes > 0 and bytes_size > max_bytes:
+        shrink_factor = min(shrink_factor, max_bytes / float(bytes_size))
+
+    # Calculate new dimensions
+    if target_aspect_ratio is not None:
+        new_rows, new_columns = shrink_towards_target_aspect_ratio(
+            rows, columns, shrink_factor, target_aspect_ratio
+        )
+    else:
+        new_rows = int(rows * shrink_factor) if max_rows > 0 else rows
+        new_columns = int(columns * shrink_factor) if max_columns > 0 else columns
+
+    # Ensure we don't go below 1 in either dimension
+    new_rows = max(1, new_rows)
+    new_columns = max(1, new_columns)
+
+    # Apply downsampling
+    if new_rows < rows:
+        step = max(1, int(rows / new_rows))
+        df = df.iloc[::step, :]
+    if new_columns < columns:
+        step = max(1, int(columns / new_columns))
+        df = df.iloc[:, ::step]
+
+    # Recursively check if further downsampling is needed (mainly for byte size)
+    return _downsample(
+        df,
+        max_rows=max_rows,
+        max_columns=max_columns,
+        max_bytes=max_bytes,
+        target_aspect_ratio=target_aspect_ratio
+    )

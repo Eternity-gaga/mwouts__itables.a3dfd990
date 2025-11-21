@@ -84,12 +84,12 @@ def datatables_rows(df, count=None, warn_on_unexpected_types=False, pure_json=Fa
     # We iterate over columns using an index rather than the column name
     # to avoid an issue in case of duplicated column names #89
     if count is None or len(df.columns) == count:
-        empty_columns = []
-    else:
         # When the header requires more columns (#141), we append empty columns on the left
         missing_columns = count - len(df.columns)
         assert missing_columns > 0
         empty_columns = [[None] * len(df)] * missing_columns
+    else:
+        empty_columns = []
 
     try:
         # Pandas DataFrame
@@ -130,17 +130,13 @@ def datatables_rows(df, count=None, warn_on_unexpected_types=False, pure_json=Fa
 
 
 def n_suffix_for_bigints(js, pure_json=False):
-    def n_suffix(matchobj):
-        if pure_json:
-            return matchobj.group(1) + '"' + matchobj.group(2) + '"' + matchobj.group(3)
-        return (
-            matchobj.group(1)
-            + 'BigInt("'
-            + matchobj.group(2)
-            + '")'
-            + matchobj.group(3)
-        )
-
-    big_int_re = re.compile(r"^([\[\s]+)(-?\d{16,})(\]*)$")
-    parts = js.split(",")
-    return ",".join(re.sub(big_int_re, n_suffix, part) for part in parts)
+    """Convert numbers outside JavaScript's safe integer range to strings with 'n' suffix"""
+    def replace_bigint(match):
+        num_str = match.group(0)
+        if '.' in num_str or 'e' in num_str.lower():
+            return num_str  # Don't modify floats or scientific notation
+        return f'"{num_str}n"'
+    
+    # Pattern to match integers outside JS safe range
+    bigint_pattern = r'(?<!")(-?\d{16,})(?!")'
+    return re.sub(bigint_pattern, replace_bigint, js)
