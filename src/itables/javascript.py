@@ -628,21 +628,28 @@ def check_table_id(table_id, kwargs):
 
     See also https://stackoverflow.com/questions/70579/html-valid-id-attribute-values
     """
-    if "tableId" in kwargs:
-        warnings.warn(
-            "tableId has been deprecated, please use table_id instead",
-            DeprecationWarning,
-        )
-        assert table_id is None
-        table_id = kwargs.pop("tableId")
-
-    if table_id is not None:
-        if not re.match(r"[A-Za-z][-A-Za-z0-9_.]*", table_id):
+    if table_id is None:
+        return None
+        
+    if not isinstance(table_id, str):
+        raise TypeError("table_id must be a string")
+        
+    if not table_id:
+        raise ValueError("table_id cannot be empty")
+        
+    # Check first character is a letter
+    if not table_id[0].isalpha():
+        raise ValueError("table_id must start with a letter (a-z, A-Z)")
+        
+    # Check remaining characters are valid
+    valid_chars = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_:.")
+    for char in table_id:
+        if char not in valid_chars:
             raise ValueError(
-                "The id name must contain at least one character, "
-                f"cannot start with a number, and must not contain whitespaces ({table_id})"
+                f"Invalid character '{char}' in table_id. "
+                "Only letters, digits, hyphens, underscores, colons and periods are allowed."
             )
-
+            
     return table_id
 
 
