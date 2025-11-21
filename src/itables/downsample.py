@@ -14,21 +14,35 @@ def nbytes(df):
 
 
 def as_nbytes(mem):
+    """Convert a memory specification to bytes.
+    
+    Args:
+        mem: Either a number (interpreted as bytes) or a string with a unit suffix
+             (e.g., '1KB', '500MB', '2GB').
+             
+    Returns:
+        int: The number of bytes.
+    """
     if isinstance(mem, (int, float)):
         return int(mem)
-    assert isinstance(mem, str), mem
-    if mem.endswith("KB"):
-        return int(float(mem[:-2]) * 2**10)
-    if mem.endswith("MB"):
-        return int(float(mem[:-2]) * 2**20)
-    if mem.endswith("GB"):
-        raise ValueError(
-            f"You probably don't want to display "
-            f"a table that large within an HTML page: {mem}"
-        )
-    if mem.endswith("B"):
-        return int(float(mem[:-1]))
-    return int(float(mem))
+    
+    if isinstance(mem, str):
+        mem = mem.strip().upper()
+        if mem.endswith('KB'):
+            return int(float(mem[:-2]) * 1024)
+        elif mem.endswith('MB'):
+            return int(float(mem[:-2]) * 1024 ** 2)
+        elif mem.endswith('GB'):
+            return int(float(mem[:-2]) * 1024 ** 3)
+        elif mem.endswith('TB'):
+            return int(float(mem[:-2]) * 1024 ** 4)
+        elif mem.endswith('B'):
+            return int(float(mem[:-1]))
+        else:
+            # No suffix, assume bytes
+            return int(float(mem))
+    
+    raise ValueError(f"Invalid memory specification: {mem}")
 
 
 def downsample(df, max_rows=0, max_columns=0, max_bytes=0):
