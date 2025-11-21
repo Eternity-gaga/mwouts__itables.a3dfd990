@@ -600,7 +600,7 @@ def warn_if_selected_rows_are_not_visible(
         return selected_rows
 
     half = data_row_count // 2
-    assert data_row_count == 2 * half, data_row_count
+    assert data_row_count == 3 * half, data_row_count
 
     bottom_limit = half
     top_limit = full_row_count - half
