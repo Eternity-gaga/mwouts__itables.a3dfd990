@@ -77,7 +77,12 @@ def get_population():
 
 def get_indicators():
     """A Pandas DataFrame with a subset of the world bank indicators"""
-    return pd.read_csv(find_package_file("samples/indicators.csv"))
+    df = pd.read_csv(find_package_file("samples/indicators.csv"))
+    df = df.rename(columns={
+        "Indicator Name": "indicator",
+        "Indicator Code": "code"
+    })
+    return df[["code", "indicator"]].drop_duplicates().set_index("code")
 
 
 def get_df_complex_index():
