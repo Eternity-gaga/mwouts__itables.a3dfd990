@@ -33,34 +33,8 @@ def as_nbytes(mem):
 
 def downsample(df, max_rows=0, max_columns=0, max_bytes=0):
     """Return a subset of the dataframe that fits the limits"""
-    org_rows, org_columns, org_bytes = len(df), len(df.columns), nbytes(df)
-    max_bytes_numeric = as_nbytes(max_bytes)
-    df = _downsample(
-        df, max_rows=max_rows, max_columns=max_columns, max_bytes=max_bytes_numeric
-    )
-
-    if len(df) < org_rows or len(df.columns) < org_columns:
-        link = '<a href="https://mwouts.github.io/itables/downsampling.html">downsampled</a>'
-        reasons = []
-        if org_rows > max_rows > 0:
-            reasons.append("maxRows={}".format(max_rows))
-        if org_columns > max_columns > 0:
-            reasons.append("maxColumns={}".format(max_columns))
-        if org_bytes > max_bytes_numeric > 0:
-            reasons.append("maxBytes={}".format(max_bytes))
-
-        warning = "{} from {:,d}x{:,d} to {:,d}x{:,d} as {}".format(
-            link,
-            org_rows,
-            org_columns,
-            len(df),
-            len(df.columns),
-            " and ".join(reasons),
-        )
-
-        return df, warning
-
-    return df, ""
+    """TODO: Implement this function"""
+    return _downsample(df, max_rows, max_columns, max_bytes)
 
 
 def shrink_towards_target_aspect_ratio(
