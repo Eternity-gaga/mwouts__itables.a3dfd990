@@ -67,49 +67,30 @@ except ImportError:
     GOOGLE_COLAB = False
 
 
-def init_notebook_mode(
-    all_interactive=False,
-    connected=GOOGLE_COLAB,
-    dt_bundle=None,
-):
+def init_notebook_mode(all_interactive=False, connected=GOOGLE_COLAB,
+    dt_bundle=None):
     """Load the DataTables library and the corresponding css (if connected=False),
     and (if all_interactive=True), activate the DataTables representation for all the Pandas DataFrames and Series.
 
     Warning: make sure you keep the output of this cell when 'connected=False',
     otherwise the interactive tables will stop working.
     """
-    if dt_bundle is None:
-        dt_bundle = opt.dt_bundle
     global _CONNECTED
-    if GOOGLE_COLAB and not connected:
-        warnings.warn(
-            "The offline mode for itables is not supposed to work in Google Colab. "
-            "This is because HTML outputs in Google Colab are encapsulated in iframes."
-        )
-
     _CONNECTED = connected
-
+    
     if all_interactive:
         pd.DataFrame._repr_html_ = _datatables_repr_
-        pd.Series._repr_html_ = _datatables_repr_
         if pd_style is not None:
             pd_style.Styler._repr_html_ = _datatables_repr_
         pl.DataFrame._repr_html_ = _datatables_repr_
-        pl.Series._repr_html_ = _datatables_repr_
-    else:
-        pd.DataFrame._repr_html_ = _ORIGINAL_DATAFRAME_REPR_HTML
-        if pd_style is not None:
-            pd_style.Styler._repr_html_ = _ORIGINAL_DATAFRAME_STYLE_REPR_HTML
-        pl.DataFrame._repr_html_ = _ORIGINAL_POLARS_DATAFRAME_REPR_HTML
-        if hasattr(pd.Series, "_repr_html_"):
-            del pd.Series._repr_html_
-        if hasattr(pl.Series, "_repr_html_"):
-            del pl.Series._repr_html_
-
-    display(HTML(read_package_file("html/init_datatables.html")))
-
-    if not connected:
-        display(HTML(generate_init_offline_itables_html(dt_bundle)))
+    
+    if connected:
+        return HTML("")
+    
+    if dt_bundle is None:
+        dt_bundle = opt.dt_bundle
+    
+    return HTML(generate_init_offline_itables_html(dt_bundle))
 
 
 def get_animated_logo(display_logo_when_loading):
