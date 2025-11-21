@@ -935,11 +935,13 @@ def _adjust_layout(df, kwargs, *, downsampling_warning, warn_on_dom):
 def _df_fits_in_one_page(df, kwargs):
     """Display just the table (not the search box, etc...) if the rows fit on one 'page'"""
     try:
-        # Pandas DF or Style
-        return len(df.index) <= _min_rows(kwargs)
-    except AttributeError:
-        # Polars
-        return len(df) <= _min_rows(kwargs)
+        num_rows = len(df)
+    except TypeError:
+        # If df is None or not a DataFrame-like object
+        return False
+        
+    page_length = _min_rows(kwargs)
+    return num_rows <= page_length
 
 
 def _filter_control(control, downsampling_warning):
