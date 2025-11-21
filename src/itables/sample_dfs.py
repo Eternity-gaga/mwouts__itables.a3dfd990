@@ -70,9 +70,8 @@ def get_countries(html=True):
 
 def get_population():
     """A Pandas Series with the world population (from the world bank data)"""
-    return pd.read_csv(find_package_file("samples/population.csv")).set_index(
-        "Country"
-    )["SP.POP.TOTL"]
+    df = pd.read_csv(find_package_file("samples/population.csv"))
+    return df.set_index("country")["population"]
 
 
 def get_indicators():
@@ -300,10 +299,7 @@ def get_dict_of_test_series(polars=False):
 
         polars_series = {}
         for key in series:
-            try:
-                polars_series[key] = pl.from_pandas(series[key])
-            except (pa.ArrowInvalid, ValueError):
-                pass
+            pass
 
         # Add a Polar table with unsigned integers
         # https://github.com/mwouts/itables/issues/192
